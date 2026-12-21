@@ -98,3 +98,28 @@ test('ohne localStorage bleibt die Auswertung nutzbar', async ({ page }) => {
   await page.getByText('Zuordnung aller Übungen ansehen und ändern').click();
   await expect(page.getByText('Dein Browser lässt das Speichern nicht zu')).toBeVisible();
 });
+
+test('Wiederholungsbereiche gesamt und je Übung', async ({ page }) => {
+  const table = page.getByRole('table', { name: 'Anteil der Sätze je Wiederholungsbereich' });
+  // 9 Wochen: 3× Bankdrücken bis 8; Trizeps 12 und Rudern 10 plus 5× Rudern 9; Trizeps 16
+  // 27 / 23 / 9 von 59 Sätzen = 46 %, 39 %, 15 %
+  await expect(table.getByRole('row').nth(0)).toContainText('27 Sätze46 %');
+  await expect(table.getByRole('row').nth(1)).toContainText('23 Sätze39 %');
+  await expect(table.getByRole('row').nth(2)).toContainText('9 Sätze15 %');
+
+  await page.getByRole('combobox', { name: 'Sätze aus' }).selectOption('Triceps Pushdown');
+  await expect(table.getByRole('row').nth(0)).toContainText('0 Sätze0 %');
+  await expect(table.getByRole('row').nth(1)).toContainText('9 Sätze50 %');
+});
+
+test('nach dem Upload sind alle fünf Analysen da', async ({ page }) => {
+  for (const name of [
+    'Wie regelmäßig du trainierst',
+    'Wie viele Sätze jeder Muskel bekommt',
+    'Wie sich deine Kraft entwickelt',
+    'Deine letzten Rekorde',
+    'In welchem Wiederholungsbereich du trainierst',
+  ]) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
+});

@@ -11,6 +11,7 @@ import { IssueList } from './IssueList';
 import { MuscleSection } from './MuscleSection';
 import { OverviewSection } from './OverviewSection';
 import { RecordsSection } from './RecordsSection';
+import { RepRangeSection } from './RepRangeSection';
 
 interface Props {
   result: ImportResult;
@@ -25,6 +26,7 @@ export function Report({ result: { workouts, issues, unit }, picker, children }:
   const [storageFailed, setStorageFailed] = useState(false);
   const muscleReport = useMemo(() => muscleSets(workouts, (name) => targetsFor(name, assignments)), [workouts, assignments]);
   const lastIsRunning = lastWeekIsRunning(workouts);
+  const exercises = useMemo(() => [...sessions.keys()].sort((a, b) => a.localeCompare(b, 'de')), [sessions]);
   const setCount = workouts.reduce((sum, workout) => sum + countSets(workout), 0);
 
   function assign(exercise: string, assignment: Assignment | null) {
@@ -54,13 +56,14 @@ export function Report({ result: { workouts, issues, unit }, picker, children }:
       <MuscleSection
         report={muscleReport}
         lastIsRunning={lastIsRunning}
-        exercises={[...sessions.keys()].sort((a, b) => a.localeCompare(b, 'de'))}
+        exercises={exercises}
         assignments={assignments}
         onAssign={assign}
         storageFailed={storageFailed}
       />
       {sessions.size > 0 && <ExerciseSection sessions={sessions} unit={unit} />}
       <RecordsSection sessions={sessions} unit={unit} />
+      <RepRangeSection workouts={workouts} exercises={exercises} />
     </main>
   );
 }
