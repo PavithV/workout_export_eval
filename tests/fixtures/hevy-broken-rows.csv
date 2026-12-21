@@ -1,0 +1,7 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Beispiel","12 Jan 2026, 10:00","12 Jan 2026, 11:00","","Squat (Barbell)",,"",0,"normal",100,5,,,8
+"Beispiel","31 Feb 2026, 10:00","12 Jan 2026, 11:00","","Squat (Barbell)",,"",1,"normal",100,5,,,
+"Beispiel","12 Jan 2026, 10:00","12 Jan 2026, 11:00","","Squat (Barbell)",,"",2,"normal",-100,5,,,
+"Beispiel","12 Jan 2026, 10:00","12 Jan 2026, 11:00","","Squat (Barbell)",,"",3,"normal",,,,,
+"Beispiel","12 Jan 2026, 10:00","12 Jan 2026, 11:00","","Squat (Barbell)",,"",4,"normal",100,5,,,11
+"Beispiel","12 Jan 2026, 10:00","12 Jan 2026, 11:00","","Squat (Bar
