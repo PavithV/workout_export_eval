@@ -10,9 +10,9 @@ export const RECORD_LABELS: Record<RecordKind, string> = {
 };
 
 export function formatRecord(kind: RecordKind, value: number, unit: WeightUnit): string {
-  return kind === 'reps' ? `${value} Wdh.` : `${formatNumber(fromKg(value, unit))} ${unit}`;
+  return kind === 'reps' ? `${formatNumber(value)} Wdh.` : `${formatNumber(fromKg(value, unit))} ${unit}`;
 }
 
 export function formatSet({ weightKg, reps }: Best['set'], unit: WeightUnit): string {
-  return weightKg === null ? `${reps} Wdh.` : `${formatNumber(fromKg(weightKg, unit), 2)} ${unit} × ${reps}`;
+  return weightKg === null ? `${formatNumber(reps)} Wdh.` : `${formatNumber(fromKg(weightKg, unit), 2)} ${unit} × ${formatNumber(reps)}`;
 }

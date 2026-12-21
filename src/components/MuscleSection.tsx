@@ -57,7 +57,7 @@ export function MuscleSection({ report: { muscles, averagedWeeks, unassigned }, 
             </tbody>
           </table>
           <p className="mt-3 text-sm text-steel">
-            {averagedWeeks === 1 ? 'Werte der letzten vollen Woche.' : `Schnitt der letzten ${averagedWeeks} vollen Wochen.`}
+            {averagedWeeks === 1 ? 'Werte der letzten vollen Woche.' : `Schnitt der letzten ${formatNumber(averagedWeeks)} vollen Wochen.`}
           </p>
         </>
       ) : (

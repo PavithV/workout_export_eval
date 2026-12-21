@@ -25,7 +25,7 @@ export function OverviewSection({ workouts, lastIsRunning }: { workouts: Workout
             <tr>
               <td />
               <th scope="col" className="pb-2 pl-4 text-right font-normal">
-                {recent.weeks === 1 ? 'letzte volle Woche' : `letzte ${recent.weeks} vollen Wochen`}
+                {recent.weeks === 1 ? 'letzte volle Woche' : `letzte ${formatNumber(recent.weeks)} vollen Wochen`}
               </th>
               {previous && (
                 <th scope="col" className="pb-2 pl-4 text-right font-normal">

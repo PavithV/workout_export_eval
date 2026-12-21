@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { strengthHistory, type Session } from '@/analysis/strength';
 import { describeExercise } from '@/domain/exercises';
+import { formatNumber } from '@/domain/numbers';
 import { fromKg, type WeightUnit } from '@/domain/units';
 import { RecordTable } from './RecordTable';
 import { formatSet } from './records';
@@ -45,7 +46,7 @@ export function ExerciseSection({ sessions, unit }: Props) {
         >
           {exercises.map(([name, list]) => (
             <option key={name} value={name}>
-              {name} ({list.length}×)
+              {name} ({formatNumber(list.length)}×)
             </option>
           ))}
         </select>

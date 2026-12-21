@@ -1,5 +1,6 @@
 import type { Assignment, Assignments } from '@/domain/assignments';
 import { describeExercise, MUSCLES, type Muscle } from '@/domain/exercises';
+import { formatNumber } from '@/domain/numbers';
 
 interface Props {
   label: string;
@@ -24,7 +25,7 @@ export function AssignmentList({ label, exercises, assignments, onAssign }: Prop
           <label className="grid items-center gap-2 sm:grid-cols-2">
             <span className="min-w-0 wrap-anywhere">
               {exercise}
-              {sets !== undefined && <span className="text-steel">{sets === 1 ? ', 1 Satz' : `, ${sets} Sätze`}</span>}
+              {sets !== undefined && <span className="text-steel">{sets === 1 ? ', 1 Satz' : `, ${formatNumber(sets)} Sätze`}</span>}
             </span>
             <select
               value={assignments.get(exercise) ?? ''}

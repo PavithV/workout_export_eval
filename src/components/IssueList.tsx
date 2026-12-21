@@ -1,3 +1,4 @@
+import { formatNumber } from '@/domain/numbers';
 import type { ImportIssue, IssueCode } from '@/domain/types';
 
 const REASONS: Record<IssueCode, string> = {
@@ -16,8 +17,8 @@ export function IssueList({ issues }: { issues: ImportIssue[] }) {
   const kept = issues.filter((issue) => KEPT.has(issue.code)).length;
   const skipped = issues.length - kept;
   const summary = [
-    skipped > 0 && `${skipped} ${skipped === 1 ? 'Zeile' : 'Zeilen'} übersprungen`,
-    kept > 0 && `${kept} ${kept === 1 ? 'Wert' : 'Werte'} angepasst`,
+    skipped > 0 && `${formatNumber(skipped)} ${skipped === 1 ? 'Zeile' : 'Zeilen'} übersprungen`,
+    kept > 0 && `${formatNumber(kept)} ${kept === 1 ? 'Wert' : 'Werte'} angepasst`,
   ].filter(Boolean);
   return (
     <details className="mt-6 max-w-3xl bg-chalk px-5 py-2">
