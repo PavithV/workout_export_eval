@@ -5,7 +5,7 @@ import type { ImportResult } from '@/domain/types';
 import { ImportError } from '@/import/errors';
 import { importFile } from '@/import/parsers';
 import { Barbell } from './Barbell';
-import { FilePicker } from './FilePicker';
+import { FileButton, FileInput } from './FilePicker';
 import { ImportErrorMessage } from './ImportErrorMessage';
 import { Report } from './Report';
 
@@ -15,6 +15,7 @@ export function WorkoutApp() {
   const [progress, setProgress] = useState<number | null>(null);
   const busy = progress !== null;
   const latestLoad = useRef(0);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   async function load(file: File) {
     // Eine neuere Auswahl gewinnt, auch wenn eine ältere Datei später fertig wird.
@@ -39,7 +40,7 @@ export function WorkoutApp() {
   }
 
   const picker = (label: string) => (
-    <FilePicker label={busy ? 'Datei wird gelesen' : label} busy={busy} onFile={(file) => void load(file)} />
+    <FileButton label={busy ? 'Datei wird gelesen' : label} busy={busy} onClick={() => fileInput.current?.click()} />
   );
 
   return (
@@ -54,6 +55,7 @@ export function WorkoutApp() {
         if (file) void load(file);
       }}
     >
+      <FileInput ref={fileInput} onFile={(file) => void load(file)} />
       {busy && (
         <progress className="sr-only" aria-label="Datei wird gelesen" max={1} value={progress}>
           {Math.round(progress * 100)} %

@@ -82,9 +82,9 @@ test('Upload per Tastatur, danach steht der Fokus beim Ergebnis', async ({ page 
   await page.goto('/');
   await expect(page.locator('input[type=file]')).toBeEnabled();
   await page.keyboard.press('Tab');
-  await expect(page.locator('input[type=file]')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Export auswählen' })).toBeFocused();
   const chooser = page.waitForEvent('filechooser');
-  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
   await (await chooser).setFiles('tests/fixtures/hevy-basic.csv');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });

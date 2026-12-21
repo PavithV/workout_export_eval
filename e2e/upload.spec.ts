@@ -67,3 +67,13 @@ test('bei zwei Dateien kurz nacheinander gewinnt die zuletzt gewählte, auch wen
   await page.waitForTimeout(1500);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 Einheit, 2 Sätze');
 });
+
+test('eine Auswahl kommt an, auch wenn währenddessen eine andere Datei fertig geladen wurde', async ({ page }) => {
+  await expect(page.locator('input[type=file]')).toBeEnabled();
+  // Dasselbe Element wie ein Dateidialog, der vor dem Laden geöffnet wurde.
+  const openDialog = await page.locator('input[type=file]').elementHandle();
+  await upload(page, 'hevy-basic.csv');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 Einheiten, 5 Sätze');
+  await openDialog.setInputFiles('tests/fixtures/hevy-german-lbs.csv');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 Einheiten, 3 Sätze');
+});
