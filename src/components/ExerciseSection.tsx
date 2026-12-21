@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { strengthHistory, type Session } from '@/analysis/strength';
 import { describeExercise } from '@/domain/exercises';
-import { formatNumber } from '@/domain/numbers';
 import { fromKg, type WeightUnit } from '@/domain/units';
+import { RecordTable } from './RecordTable';
+import { formatSet } from './records';
 import { Section } from './Section';
 import { TimeLine } from './TimeLine';
 
@@ -22,7 +23,7 @@ export function ExerciseSection({ sessions, unit }: Props) {
       ? {
           start,
           value: fromKg(oneRepMax.valueKg, unit),
-          detail: `${formatNumber(fromKg(oneRepMax.set.weightKg, unit), 2)} ${unit} × ${oneRepMax.set.reps}`,
+          detail: formatSet(oneRepMax.set, unit),
         }
       : [],
   );
@@ -66,6 +67,7 @@ export function ExerciseSection({ sessions, unit }: Props) {
             : 'Bei dieser Übung bewegst du dein Körpergewicht mit. Das steht nicht im Export, deshalb gibt es hier weder ein geschätztes 1RM noch ein Volumen.'}
         </p>
       )}
+      <RecordTable exercise={selected} sessions={sessions.get(selected) ?? []} unit={unit} />
       <p className="mt-6 max-w-2xl text-sm text-steel">
         Formel nach Brzycki, nur Sätze mit 1 bis 10 Wiederholungen. Hörst du weit vor dem Muskelversagen auf, liegt dein echtes 1RM höher. Grundlage:{' '}
         <a className="underline underline-offset-4" href="https://pubmed.ncbi.nlm.nih.gov/7500624/" rel="noreferrer">

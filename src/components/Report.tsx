@@ -6,6 +6,7 @@ import type { ImportResult } from '@/domain/types';
 import { ExerciseSection } from './ExerciseSection';
 import { IssueList } from './IssueList';
 import { OverviewSection } from './OverviewSection';
+import { RecordsSection } from './RecordsSection';
 
 interface Props {
   result: ImportResult;
@@ -33,6 +34,7 @@ export function Report({ result: { workouts, issues, unit }, picker, children }:
       {issues.length > 0 && <IssueList issues={issues} />}
       <OverviewSection workouts={workouts} />
       {sessions.size > 0 && <ExerciseSection sessions={sessions} unit={unit} />}
+      <RecordsSection sessions={sessions} unit={unit} />
     </main>
   );
 }

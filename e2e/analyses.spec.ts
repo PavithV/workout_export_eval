@@ -37,3 +37,19 @@ test('nach dem Laden einer anderen Datei mit gleichem Start passt die Übungsaus
   await expect(page.getByLabel('Übung')).toHaveValue('Squat (Barbell)');
   await expect(page.getByRole('figure').filter({ hasText: 'Geschätztes 1RM' })).toBeVisible();
 });
+
+test('Bestwerte wechseln mit der Übung, neue Rekorde stehen oben', async ({ page }) => {
+  await page.getByLabel('Übung').selectOption('Bench Press (Barbell)');
+  const bests = page.getByRole('table', { name: 'Deine Bestwerte' });
+  await expect(bests.getByRole('row', { name: 'Höchstes Gewicht' })).toContainText('100 kg');
+  // 100 × 8 = 800 kg
+  await expect(bests.getByRole('row', { name: 'Meistes Volumen in einem Satz' })).toContainText('800 kg');
+
+  await page.getByLabel('Übung').selectOption('Garagen-Rudern');
+  await expect(bests.getByRole('row', { name: 'Höchstes Gewicht' })).toContainText('50 kg');
+
+  const first = page.getByRole('list', { name: 'Letzte Rekorde' }).getByRole('listitem').first();
+  await expect(first).toContainText('Bench Press (Barbell)');
+  await expect(first).toContainText('100 kg');
+  await expect(first).toContainText('vorher 97,5 kg');
+});
