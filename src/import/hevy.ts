@@ -101,12 +101,18 @@ export const hevyParser: WorkoutParser = {
     let workoutKey = '';
     let blockKey = '';
     let lastIndex = -1;
+    // Alle Sätze einer Einheit haben dieselbe Startzeit, bei großen Dateien lohnt das Merken.
+    let startText: string | null = null;
+    let start: string | null = null;
 
     for (const row of rows) {
       const name = row.get('exercise_title');
-      const start = parseHevyDate(row.get('start_time'));
+      if (row.get('start_time') !== startText) {
+        startText = row.get('start_time');
+        start = parseHevyDate(startText);
+      }
       if (start === null) {
-        issues.push({ line: row.line, code: 'date', value: row.get('start_time') });
+        issues.push({ line: row.line, code: 'date', value: startText });
         continue;
       }
       if (name === '') {

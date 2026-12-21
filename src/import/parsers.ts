@@ -20,7 +20,9 @@ export async function importFile(file: File, onProgress?: (fraction: number) => 
   if (header.length === 0) throw new ImportError('no-workouts');
   const parser = parsers.find((candidate) => candidate.matches(header));
   if (!parser) throw new ImportError('unsupported');
+  // Den Browser zwischen Lesen, Umwandeln und Anzeigen kurz freigeben.
   const result = parser.parse(header, rows);
+  await new Promise((resolve) => setTimeout(resolve));
   const allIssues = [...issues, ...result.issues].sort((a, b) => a.line - b.line);
   if (result.workouts.length === 0) throw new ImportError('no-workouts', '', allIssues);
   return { ...result, issues: allIssues };

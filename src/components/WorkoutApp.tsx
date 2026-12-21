@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { startTransition, useRef, useState } from 'react';
 import type { ImportResult } from '@/domain/types';
 import { ImportError } from '@/import/errors';
 import { importFile } from '@/import/parsers';
@@ -27,11 +27,14 @@ export function WorkoutApp() {
         if (isLatest()) setProgress(fraction);
       });
       if (!isLatest()) return;
-      setLoaded({ id, result });
+      startTransition(() => {
+        setLoaded({ id, result });
+        setProgress(null);
+      });
     } catch (cause) {
-      if (isLatest()) setError(cause instanceof ImportError ? cause : new ImportError('unreadable'));
-    } finally {
-      if (isLatest()) setProgress(null);
+      if (!isLatest()) return;
+      setError(cause instanceof ImportError ? cause : new ImportError('unreadable'));
+      setProgress(null);
     }
   }
 
