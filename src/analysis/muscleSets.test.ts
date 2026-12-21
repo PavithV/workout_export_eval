@@ -16,6 +16,13 @@ test('3× Bankdrücken und 2× Trizepsdrücken: Brust 3, Trizeps 3 × 0,5 + 2 = 
   expect(perWeek([day])).toEqual({ chest: 3, triceps: 3.5, shoulders: 1.5 });
 });
 
+test('ohne Hilfsmuskeln: 3× Bankdrücken und 2× Trizepsdrücken ergeben Brust 3 und Trizeps nur 2', () => {
+  const day = workout(SUNDAY, { 'Bench Press (Barbell)': repeat(3, [80, 8]), 'Triceps Pushdown': repeat(2, [30, 12]) });
+  const { muscles, unassigned } = muscleSets([day], (name) => describeExercise(name).muscles, false);
+  expect(muscles.filter(({ perWeek }) => perWeek).map(({ muscle, perWeek }) => [muscle, perWeek])).toEqual([['chest', 3], ['triceps', 2]]);
+  expect(unassigned).toEqual([]);
+});
+
 test('Warm-ups zählen nicht, ein Satz mit zwei Drop-Sets zählt einmal', () => {
   const day = workout(SUNDAY, { 'Leg Extension (Machine)': [[20, 15, 'warmup'], [50, 10], [40, 8, 'drop'], [30, 8, 'drop']] });
   expect(perWeek([day])).toEqual({ quads: 1 });

@@ -20,9 +20,20 @@ interface Props {
   assignments: Assignments;
   onAssign: (exercise: string, assignment: Assignment | null) => void;
   storageFailed: boolean;
+  countSecondary: boolean;
+  onCountSecondary: (count: boolean) => void;
 }
 
-export function MuscleSection({ report: { muscles, averagedWeeks, unassigned }, lastIsRunning, exercises, assignments, onAssign, storageFailed }: Props) {
+export function MuscleSection({
+  report: { muscles, averagedWeeks, unassigned },
+  lastIsRunning,
+  exercises,
+  assignments,
+  onAssign,
+  storageFailed,
+  countSecondary,
+  onCountSecondary,
+}: Props) {
   const [selected, setSelected] = useState<Muscle>(muscles[0]?.muscle ?? 'chest');
   const scale = Math.max(RANGE[1] + 2, ...muscles.map(({ perWeek }) => Math.ceil(perWeek ?? 0)));
   const assigned = exercises.filter((name) => !unassigned.some(({ exercise }) => exercise === name));
@@ -32,8 +43,19 @@ export function MuscleSection({ report: { muscles, averagedWeeks, unassigned }, 
     <Section
       id="muskeln"
       title="Wie viele Sätze jeder Muskel bekommt"
-      intro="Jede Scheibe ist ein Satz pro Woche. Trainiert eine Übung einen Muskel nur mit, zählt sie für ihn als halber Satz."
+      intro={`Jede Scheibe ist ein Satz pro Woche. Trainiert eine Übung einen Muskel nur mit, zählt sie für ihn ${countSecondary ? 'als halber Satz' : 'nicht'}.`}
     >
+      <label className="mb-4 flex min-h-11 w-fit items-center gap-3 font-bold">
+        <input
+          type="checkbox"
+          checked={countSecondary}
+          onChange={(event) => {
+            onCountSecondary(event.target.checked);
+          }}
+          className="size-5 shrink-0 accent-plate"
+        />
+        Hilfsmuskeln als halben Satz mitzählen
+      </label>
       {averagedWeeks > 0 ? (
         <>
           <p className="flex items-center gap-3 text-sm">

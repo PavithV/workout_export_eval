@@ -1,6 +1,6 @@
 # Plan: Workout-Export-Auswertung
 
-Stand: 21.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 10 umgesetzt, Merge nach `main` steht aus.
+Stand: 21.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 11 umgesetzt.
 
 WebApp, in die man den CSV-Export einer Workout-App lädt und Trainingsanalysen bekommt. Alles läuft im Browser: kein Backend, kein Login, keine Daten verlassen das Gerät.
 
@@ -85,6 +85,7 @@ Zielmuskel zählt 1, Hilfsmuskel 0,5. Schnitt der letzten 4 abgeschlossenen Woch
 - Bereich und 0,5-Zählung kommen aus verschiedenen Arbeiten, passen also nur ungefähr zusammen.
 
 Nicht zugeordnete Übungen erscheinen sichtbar mit ihrer Satzzahl und lassen sich von Hand zuordnen. Sie fallen nie still aus der Rechnung.
+Per Häkchen lassen sich Hilfsmuskeln ganz aus der Zählung nehmen, dann zählt nur der Zielmuskel. Voreingestellt ist die Zählung mit 0,5, weil sie belegt ist. Die Wahl gilt für Schnitt und Wochenverlauf und wird nicht gespeichert (E3).
 Eine eigene Zuordnung nennt genau einen Muskel oder „Keinen davon“ und ersetzt Ziel- und Hilfsmuskeln des Katalogs. Sie lässt sich zurücknehmen.
 
 ### MVP 5: Wiederholungsbereiche
@@ -285,6 +286,7 @@ Alle Erwartungswerte sind von Hand gerechnet und der Rechenweg steht als Komment
 | Volumen | 100×5, 100×5, 80×8, Warm-up 40×10 | 500 + 500 + 640 | 1.640 kg |
 | lbs → kg | 225 lbs | 225 × 0,45359237 | 102,058 kg, Anzeige wieder 225 lbs |
 | Muskelsätze | 3× Bankdrücken (Brust; Trizeps, Schultern), 2× Trizepsdrücken | Trizeps 3 × 0,5 + 2 | Brust 3; Trizeps 3,5; Schultern 1,5 |
+| Muskelsätze ohne Hilfsmuskeln | wie oben | nur die 2 Sätze Trizepsdrücken | Brust 3; Trizeps 2; Schultern 0 |
 | Drop-Set | normal, drop, drop | erster Satz zählt | 1 Satz |
 | Wochenschnitt | 12, 10, 0, 14 Sätze | 36 / 4 | 9 |
 | Wdh.-Bereiche | 5, 8, 9, 12, 15, 16 | 2, 3, 1 von 6 | 33,3 %; 50 %; 16,7 % |
@@ -337,6 +339,7 @@ Jeder Schritt ist ein eigener Branch und PR, liefert etwas Sichtbares und ist er
 | 8 | `feat/muscle-assignment` | Eigene Zuordnung, gespeichert im Browser | Flow 5 | erledigt |
 | 9 | `feat/rep-ranges` | MVP 5 | Grenzwerte 8/9 und 15/16, Flow 1 | erledigt |
 | 10 | `feat/release-hardening` | Große Dateien, Datenschutz, Tastatur und Mobile, README | Flows 7, 8, 9 | erledigt |
+| 11 | `feat/secondary-muscle-toggle` | Hilfsmuskeln wahlweise nicht mitzählen (Wunsch nach der Freigabe), README mit Screenshot | Zähltest ohne Hilfsmuskeln, UI-Test für das Häkchen | erledigt |
 
 Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 

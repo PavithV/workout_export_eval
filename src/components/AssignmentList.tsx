@@ -14,7 +14,7 @@ function describeSuggestion(exercise: string): string {
   if (!targets) return 'Muskel wählen';
   if (targets.primary.length === 0) return 'Kein Muskel (Vorschlag)';
   const names = (muscles: Muscle[]) => muscles.map((muscle) => MUSCLES[muscle]).join(', ');
-  return targets.secondary.length > 0 ? `${names(targets.primary)}, halb: ${names(targets.secondary)}` : names(targets.primary);
+  return targets.secondary.length > 0 ? `${names(targets.primary)}, hilft mit: ${names(targets.secondary)}` : names(targets.primary);
 }
 
 export function AssignmentList({ label, exercises, assignments, onAssign }: Props) {

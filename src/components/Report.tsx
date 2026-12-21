@@ -32,7 +32,11 @@ export function Report({ result: { workouts, issues, unit }, picker, children }:
   // Report erscheint erst nach dem Upload, also nie auf dem Server: localStorage ist hier vorhanden.
   const [assignments, setAssignments] = useState(() => loadAssignments(() => window.localStorage));
   const [storageFailed, setStorageFailed] = useState(false);
-  const muscleReport = useMemo(() => muscleSets(workouts, (name) => targetsFor(name, assignments)), [workouts, assignments]);
+  const [countSecondary, setCountSecondary] = useState(true);
+  const muscleReport = useMemo(
+    () => muscleSets(workouts, (name) => targetsFor(name, assignments), countSecondary),
+    [workouts, assignments, countSecondary],
+  );
   const lastIsRunning = lastWeekIsRunning(workouts);
   const exercises = useMemo(() => [...sessions.keys()].sort((a, b) => a.localeCompare(b, 'de')), [sessions]);
   const setCount = workouts.reduce((sum, workout) => sum + countSets(workout), 0);
@@ -69,6 +73,8 @@ export function Report({ result: { workouts, issues, unit }, picker, children }:
         assignments={assignments}
         onAssign={assign}
         storageFailed={storageFailed}
+        countSecondary={countSecondary}
+        onCountSecondary={setCountSecondary}
       />
       {sessions.size > 0 && <ExerciseSection sessions={sessions} unit={unit} />}
       <RecordsSection sessions={sessions} unit={unit} />
