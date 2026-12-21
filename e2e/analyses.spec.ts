@@ -65,6 +65,29 @@ test('Sätze pro Muskel zählen Hilfsmuskeln halb und nennen unbekannte Übungen
   await expect(page.getByRole('list', { name: 'Nicht zugeordnete Übungen' })).toContainText('Garagen-Rudern, 14 Sätze');
 });
 
+test('Hilfsmuskeln lassen sich aus der Zählung nehmen und wieder dazunehmen', async ({ page }) => {
+  const table = page.getByRole('table', { name: 'Sätze pro Muskel und Woche' });
+  const sets = (muscle: string) => table.getByRole('row', { name: muscle }).getByRole('cell').first();
+  const toggle = page.getByRole('checkbox', { name: 'Hilfsmuskeln als halben Satz mitzählen' });
+  await page.getByRole('combobox', { name: 'Verlauf für' }).selectOption('Trizeps');
+  const chart = page.getByRole('figure').filter({ hasText: 'Trizeps: Sätze je Woche' });
+  await chart.getByText('Werte als Tabelle').click();
+  const latestWeek = chart.getByRole('row').nth(1).getByRole('cell').last();
+  await expect(toggle).toBeChecked();
+  await expect(sets('Trizeps')).toHaveText('3,5');
+  await expect(latestWeek).toHaveText('3,5');
+
+  // Je Woche bleiben nur die 2× Trizepsdrücken, das Bankdrücken zählt allein für die Brust.
+  await toggle.uncheck();
+  await expect(sets('Trizeps')).toHaveText('2');
+  await expect(sets('Schultern')).toHaveText('0');
+  await expect(sets('Brust')).toHaveText('3');
+  await expect(latestWeek).toHaveText('2');
+
+  await toggle.check();
+  await expect(sets('Trizeps')).toHaveText('3,5');
+});
+
 test('eigene Zuordnung zählt sofort, bleibt nach dem Neuladen und lässt sich zurücknehmen', async ({ page }) => {
   const back = page.getByRole('table', { name: 'Sätze pro Muskel und Woche' }).getByRole('row', { name: 'Rücken' });
   const unassigned = page.getByRole('list', { name: 'Nicht zugeordnete Übungen' });

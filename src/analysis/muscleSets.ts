@@ -23,7 +23,11 @@ export interface MuscleSetReport {
   unassigned: { exercise: string; sets: number }[];
 }
 
-export function muscleSets(workouts: Workout[], targetsOf: (exercise: string) => MuscleTargets | undefined): MuscleSetReport {
+export function muscleSets(
+  workouts: Workout[],
+  targetsOf: (exercise: string) => MuscleTargets | undefined,
+  countSecondary = true,
+): MuscleSetReport {
   const weeks = listWeeks(workouts);
   const { recent } = comparePeriods(workouts);
   const totals = new Map((Object.keys(MUSCLES) as Muscle[]).map((muscle) => [muscle, new Map<string, number>()]));
@@ -44,7 +48,7 @@ export function muscleSets(workouts: Workout[], targetsOf: (exercise: string) =>
         continue;
       }
       for (const muscle of targets.primary) add(muscle, sets * PRIMARY);
-      for (const muscle of targets.secondary) add(muscle, sets * SECONDARY);
+      if (countSecondary) for (const muscle of targets.secondary) add(muscle, sets * SECONDARY);
     }
   }
 
