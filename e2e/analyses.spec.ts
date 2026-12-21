@@ -12,3 +12,28 @@ test('Übersicht vergleicht die letzten vier Wochen mit den vier davor', async (
   await expect(table.getByRole('row', { name: 'Sätze pro Woche' }).getByRole('cell')).toHaveText(['7', '6']);
   await expect(table.getByRole('row', { name: 'Mittlere Dauer' }).getByRole('cell')).toHaveText(['60 min', '45 min']);
 });
+
+test('Kraftverlauf zeigt für jede Einheit den besten Satz', async ({ page }) => {
+  await page.getByLabel('Übung').selectOption('Bench Press (Barbell)');
+  const chart = page.getByRole('figure').filter({ hasText: 'Geschätztes 1RM' });
+  await chart.getByText('Werte als Tabelle').click();
+  const latest = chart.getByRole('row').nth(1);
+  // Letzte Woche 100 kg: 100 × 5 ergibt 112,5 kg, 100 × 8 ergibt 3600 / 29 = 124,1 kg
+  await expect(latest.getByRole('cell')).toHaveText(['2. März 2026', '124,1', '100 kg × 8']);
+});
+
+test('lbs-Export zeigt Gewichte in lbs', async ({ page }) => {
+  await upload(page, 'hevy-german-lbs.csv');
+  const chart = page.getByRole('figure').filter({ hasText: 'Geschätztes 1RM' });
+  await chart.getByText('Werte als Tabelle').click();
+  // 225 × 36 / 32 = 253,125 lbs
+  await expect(chart.getByRole('row').nth(1).getByRole('cell')).toHaveText(['5. März 2026', '253,1', '225 lbs × 5']);
+});
+
+test('nach dem Laden einer anderen Datei mit gleichem Start passt die Übungsauswahl', async ({ page }) => {
+  await page.getByLabel('Übung').selectOption('Garagen-Rudern');
+  const header = 'title,start_time,end_time,exercise_title,set_type,weight_kg,reps';
+  await upload(page, { name: 'zweite.csv', content: `${header}\nTest,"5 Jan 2026, 18:00","5 Jan 2026, 18:45",Squat (Barbell),normal,100,5` });
+  await expect(page.getByLabel('Übung')).toHaveValue('Squat (Barbell)');
+  await expect(page.getByRole('figure').filter({ hasText: 'Geschätztes 1RM' })).toBeVisible();
+});

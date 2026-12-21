@@ -10,7 +10,7 @@ import { ImportErrorMessage } from './ImportErrorMessage';
 import { Report } from './Report';
 
 export function WorkoutApp() {
-  const [result, setResult] = useState<ImportResult | null>(null);
+  const [loaded, setLoaded] = useState<{ id: number; result: ImportResult } | null>(null);
   const [error, setError] = useState<ImportError | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const busy = progress !== null;
@@ -20,7 +20,8 @@ export function WorkoutApp() {
     setError(null);
     setProgress(0);
     try {
-      setResult(await importFile(file, setProgress));
+      const result = await importFile(file, setProgress);
+      setLoaded((previous) => ({ id: (previous?.id ?? 0) + 1, result }));
     } catch (cause) {
       setError(cause instanceof ImportError ? cause : new ImportError('unreadable'));
     } finally {
@@ -49,8 +50,8 @@ export function WorkoutApp() {
           {Math.round(progress * 100)} %
         </progress>
       )}
-      {result ? (
-        <Report key={result.workouts[0]?.start} result={result} picker={picker('Andere Datei laden')}>
+      {loaded ? (
+        <Report key={loaded.id} result={loaded.result} picker={picker('Andere Datei laden')}>
           {error && <ImportErrorMessage error={error} />}
         </Report>
       ) : (

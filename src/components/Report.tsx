@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { countSets } from '@/analysis/overview';
+import { sessionsByExercise } from '@/analysis/strength';
 import { formatDate } from '@/domain/dates';
 import type { ImportResult } from '@/domain/types';
+import { ExerciseSection } from './ExerciseSection';
 import { IssueList } from './IssueList';
 import { OverviewSection } from './OverviewSection';
 
@@ -11,7 +13,8 @@ interface Props {
   children: ReactNode;
 }
 
-export function Report({ result: { workouts, issues }, picker, children }: Props) {
+export function Report({ result: { workouts, issues, unit }, picker, children }: Props) {
+  const sessions = useMemo(() => sessionsByExercise(workouts), [workouts]);
   const setCount = workouts.reduce((sum, workout) => sum + countSets(workout), 0);
   return (
     <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-8">
@@ -29,6 +32,7 @@ export function Report({ result: { workouts, issues }, picker, children }: Props
       {children}
       {issues.length > 0 && <IssueList issues={issues} />}
       <OverviewSection workouts={workouts} />
+      {sessions.size > 0 && <ExerciseSection sessions={sessions} unit={unit} />}
     </main>
   );
 }
