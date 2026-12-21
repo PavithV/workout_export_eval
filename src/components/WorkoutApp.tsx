@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ImportResult } from '@/domain/types';
 import { ImportError } from '@/import/errors';
 import { importFile } from '@/import/parsers';
@@ -14,18 +14,24 @@ export function WorkoutApp() {
   const [error, setError] = useState<ImportError | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const busy = progress !== null;
+  const latestLoad = useRef(0);
 
   async function load(file: File) {
-    if (busy) return;
+    // Eine neuere Auswahl gewinnt, auch wenn eine ältere Datei später fertig wird.
+    const id = ++latestLoad.current;
+    const isLatest = () => id === latestLoad.current;
     setError(null);
     setProgress(0);
     try {
-      const result = await importFile(file, setProgress);
-      setLoaded((previous) => ({ id: (previous?.id ?? 0) + 1, result }));
+      const result = await importFile(file, (fraction) => {
+        if (isLatest()) setProgress(fraction);
+      });
+      if (!isLatest()) return;
+      setLoaded({ id, result });
     } catch (cause) {
-      setError(cause instanceof ImportError ? cause : new ImportError('unreadable'));
+      if (isLatest()) setError(cause instanceof ImportError ? cause : new ImportError('unreadable'));
     } finally {
-      setProgress(null);
+      if (isLatest()) setProgress(null);
     }
   }
 

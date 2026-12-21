@@ -48,3 +48,22 @@ test('deutscher Export mit lbs wird gelesen', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 Einheiten, 3 Sätze');
   await expect(page.getByText('3. Dezember 2025 bis 5. März 2026')).toBeVisible();
 });
+
+test('bei zwei Dateien kurz nacheinander gewinnt die zuletzt gewählte, auch wenn die erste länger braucht', async ({ page }) => {
+  await expect(page.locator('input[type=file]')).toBeEnabled();
+  await page.evaluate(() => {
+    const header = 'title,start_time,end_time,exercise_title,set_type,weight_kg,reps\n';
+    const row = 'Alt,"5 Jan 2026, 18:00","5 Jan 2026, 18:45",Squat (Barbell),normal,100,5\n';
+    const files = [new File([header + row.repeat(40_000)], 'alt.csv'), new File([header + row.repeat(2)], 'neu.csv')];
+    const input = document.querySelector<HTMLInputElement>('input[type=file]');
+    for (const file of files) {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      if (input) input.files = transfer.files;
+      input?.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 Einheit, 2 Sätze');
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 Einheit, 2 Sätze');
+});
