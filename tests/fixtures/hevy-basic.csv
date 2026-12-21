@@ -1,0 +1,7 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Beispiel B","14 Jan 2026, 18:00","14 Jan 2026, 19:00","","Lat Pulldown (Cable)",,"",0,"normal",60,10,,,
+"Beispiel B","14 Jan 2026, 18:00","14 Jan 2026, 19:00","","Lat Pulldown (Cable)",,"",1,"normal",60,9,,,
+"Beispiel A","12 Jan 2026, 23:30","13 Jan 2026, 00:20","","Bench Press (Barbell)",,"",0,"warmup",40,10,,,
+"Beispiel A","12 Jan 2026, 23:30","13 Jan 2026, 00:20","","Bench Press (Barbell)",,"",1,"normal",100,5,,,
+"Beispiel A","12 Jan 2026, 23:30","13 Jan 2026, 00:20","","Bench Press (Barbell)",,"",2,"normal",100,5,,,
+"Beispiel A","12 Jan 2026, 23:30","13 Jan 2026, 00:20","","Bench Press (Barbell)",,"",3,"normal",80,8,,,

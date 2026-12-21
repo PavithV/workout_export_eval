@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@theme {
+  --color-*: initial;
+  --color-floor: #dfe5e8;
+  --color-chalk: #f7f9fa;
+  --color-rail: #b4c0c6;
+  --color-steel: #4a5a63;
+  --color-ink: #12262f;
+  --color-plate: #1b4fa0;
+  --color-plate-soft: #7fa0d3;
+  --color-reps-low: #0f3271;
+  --color-reps-mid: #4a7cc7;
+  --color-reps-high: #a3bde3;
+  --color-record: #c22a25;
+  --color-pin: #f5b800;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-floor);
+    color: var(--color-ink);
+    color-scheme: light;
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2 {
+    font-stretch: 125%;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-weight: 700;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-pin);
+  }
+
+  /* Nur per Skript fokussierte Überschrift, kein Bedienelement. */
+  h1:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

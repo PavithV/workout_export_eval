@@ -1,0 +1,124 @@
+'use client';
+
+import { useState } from 'react';
+import type { MuscleSetReport } from '@/analysis/muscleSets';
+import type { Assignment, Assignments } from '@/domain/assignments';
+import { MUSCLES, type Muscle } from '@/domain/exercises';
+import { formatNumber } from '@/domain/numbers';
+import { AssignmentList } from './AssignmentList';
+import { PlateRow } from './PlateRow';
+import { Section } from './Section';
+import { WeekBars } from './WeekBars';
+
+/** Baz-Valle et al. 2022 */
+const RANGE: [number, number] = [12, 20];
+
+interface Props {
+  report: MuscleSetReport;
+  lastIsRunning: boolean;
+  exercises: string[];
+  assignments: Assignments;
+  onAssign: (exercise: string, assignment: Assignment | null) => void;
+  storageFailed: boolean;
+}
+
+export function MuscleSection({ report: { muscles, averagedWeeks, unassigned }, lastIsRunning, exercises, assignments, onAssign, storageFailed }: Props) {
+  const [selected, setSelected] = useState<Muscle>(muscles[0]?.muscle ?? 'chest');
+  const scale = Math.max(RANGE[1] + 2, ...muscles.map(({ perWeek }) => Math.ceil(perWeek ?? 0)));
+  const assigned = exercises.filter((name) => !unassigned.some(({ exercise }) => exercise === name));
+  const weeks = muscles.find(({ muscle }) => muscle === selected)?.weeks ?? [];
+
+  return (
+    <Section
+      id="muskeln"
+      title="Wie viele Sätze jeder Muskel bekommt"
+      intro="Jede Scheibe ist ein Satz pro Woche. Trainiert eine Übung einen Muskel nur mit, zählt sie für ihn als halber Satz."
+    >
+      {averagedWeeks > 0 ? (
+        <>
+          <p className="flex items-center gap-3 text-sm">
+            <span aria-hidden="true" className="h-5 w-8 shrink-0 bg-chalk" />
+            Orientierungsbereich: {RANGE[0]} bis {RANGE[1]} Sätze pro Woche
+          </p>
+          <table className="mt-5 block w-full max-w-3xl">
+            <caption className="sr-only">Sätze pro Muskel und Woche, Schnitt der letzten vollen Wochen</caption>
+            <tbody className="block">
+              {muscles.map(({ muscle, perWeek }) => (
+                <tr key={muscle} className="grid grid-cols-[1fr_auto] items-center gap-x-4 pb-3 sm:grid-cols-[8rem_1fr_4rem] sm:pb-1.5">
+                  <th scope="row" className="text-left font-normal">
+                    {MUSCLES[muscle]}
+                  </th>
+                  <td className="text-right text-xl font-bold sm:order-3">{formatNumber(perWeek ?? 0)}</td>
+                  <td className="col-span-2 sm:col-span-1">
+                    <PlateRow sets={perWeek ?? 0} scale={scale} range={RANGE} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm text-steel">
+            {averagedWeeks === 1 ? 'Werte der letzten vollen Woche.' : `Schnitt der letzten ${formatNumber(averagedWeeks)} vollen Wochen.`}
+          </p>
+        </>
+      ) : (
+        <p>Für einen Wochenschnitt fehlt noch eine abgeschlossene Trainingswoche.</p>
+      )}
+
+      {unassigned.length > 0 && (
+        <div className="mt-8 max-w-2xl border-l-4 border-pin bg-chalk px-5 py-4">
+          <h3>Noch nicht mitgezählt</h3>
+          <p className="mt-1">Welchen Muskel trainieren diese Übungen vor allem?</p>
+          <AssignmentList label="Nicht zugeordnete Übungen" exercises={unassigned} assignments={assignments} onAssign={onAssign} />
+        </div>
+      )}
+      <details className="mt-6 max-w-2xl">
+        <summary className="py-2 font-bold">Zuordnung aller Übungen ansehen und ändern</summary>
+        <p className="mt-1 text-sm text-steel">
+          {storageFailed
+            ? 'Dein Browser lässt das Speichern nicht zu. Änderungen gelten nur, bis du die Seite schließt.'
+            : 'Änderungen werden nur in diesem Browser gespeichert.'}
+        </p>
+        <AssignmentList label="Alle Übungen" exercises={assigned.map((exercise) => ({ exercise }))} assignments={assignments} onAssign={onAssign} />
+      </details>
+
+      <div className="mt-12 max-w-3xl">
+        <label className="mb-6 block max-w-md font-bold">
+          Verlauf für
+          <select
+            value={selected}
+            onChange={(event) => {
+              setSelected(event.target.value as Muscle);
+            }}
+            className="mt-2 block min-h-12 w-full rounded-md border-2 border-ink bg-chalk px-3 text-base font-normal"
+          >
+            {(Object.keys(MUSCLES) as Muscle[]).map((muscle) => (
+              <option key={muscle} value={muscle}>
+                {MUSCLES[muscle]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <WeekBars title={`${MUSCLES[selected]}: Sätze je Woche`} unit="Sätze" weeks={weeks} lastIsRunning={lastIsRunning} />
+      </div>
+
+      <div className="mt-8 max-w-2xl space-y-2 text-sm text-steel">
+        <p>
+          Der Bereich ist eine Orientierung, kein Soll. Er stammt aus wenigen Studien mit jungen, trainierten Männern (
+          <a className="underline underline-offset-4" href="https://doi.org/10.2478/hukin-2022-0017" rel="noreferrer">
+            Baz-Valle 2022
+          </a>
+          ). Auch weniger Sätze wirken, und mehr bringen im Mittel mehr, aber mit jedem Satz weniger (
+          <a className="underline underline-offset-4" href="https://doi.org/10.1007/s40279-025-02344-w" rel="noreferrer">
+            Pelland 2026
+          </a>
+          ,{' '}
+          <a className="underline underline-offset-4" href="https://doi.org/10.1080/02640414.2016.1210197" rel="noreferrer">
+            Schoenfeld 2017
+          </a>
+          ).
+        </p>
+        <p>Die Zählung mit halben Sätzen kommt von Pelland, der Bereich von Baz-Valle. Beides passt deshalb nur ungefähr zusammen.</p>
+      </div>
+    </Section>
+  );
+}
