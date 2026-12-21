@@ -42,3 +42,9 @@ test('defekte Zeilen werden mit Zeilennummer und Grund genannt, der Rest wird au
   await expect(issues.getByRole('row').nth(1)).toContainText('3');
   await expect(issues.getByRole('row').nth(1)).toContainText('Startzeit nicht lesbar');
 });
+
+test('deutscher Export mit lbs wird gelesen', async ({ page }) => {
+  await upload(page, 'hevy-german-lbs.csv');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 Einheiten, 3 Sätze');
+  await expect(page.getByText('3. Dezember 2025 bis 5. März 2026')).toBeVisible();
+});

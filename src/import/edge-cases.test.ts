@@ -122,3 +122,24 @@ test('Dateien über mehrere Lesestücke behalten jede Zeile und melden Fortschri
   expect(progress.at(-1)).toBe(1);
   expect(progress).toEqual([...progress].sort((a, b) => a - b));
 });
+
+test('lbs und Meilen werden unabhängig voneinander umgerechnet', async () => {
+  const row = { weight_kg: '225', distance_km: '2' };
+  const lbs = await importFile(csvFile(hevyCsv([row], { weight_kg: 'weight_lbs' })));
+  // 225 × 0,45359237 = 102,05828325 kg, die Distanz bleibt 2 km
+  expect(lbs.unit).toBe('lbs');
+  expect(lbs.workouts[0]?.blocks[0]?.sets[0]?.weightKg).toBeCloseTo(102.05828325, 8);
+  expect(lbs.workouts[0]?.blocks[0]?.sets[0]?.distanceM).toBe(2000);
+
+  const miles = await importFile(csvFile(hevyCsv([row], { distance_km: 'distance_miles' })));
+  // 2 × 1609,344 m = 3218,688 m
+  expect(miles.unit).toBe('kg');
+  expect(miles.workouts[0]?.blocks[0]?.sets[0]).toMatchObject({ weightKg: 225, distanceM: 3218.688 });
+});
+
+test('ohne Gewichtsspalte wird sie als fehlend genannt', async () => {
+  await expect(importFile(csvFile(hevyCsv([{}], { weight_kg: 'gewicht' })))).rejects.toMatchObject({
+    code: 'missing-column',
+    detail: 'weight_kg',
+  });
+});

@@ -1,10 +1,26 @@
 import type { ImportIssue, SetType, Workout, WorkoutSet } from '@/domain/types';
+import { LB_IN_KG, MILE_IN_M } from '@/domain/units';
 import type { CsvRow } from './csv';
 import { minutesBetween, parseHevyDate } from './dates';
 import { ImportError } from './errors';
 import type { WorkoutParser } from './parsers';
 
 const REQUIRED = ['title', 'start_time', 'exercise_title', 'set_type', 'reps'];
+
+/** Hevy nennt die Einheit im Spaltennamen, Gewicht und Distanz unabhängig voneinander. */
+const WEIGHT_COLUMNS = [
+  { column: 'weight_kg', unit: 'kg', factor: 1 },
+  { column: 'weight_lbs', unit: 'lbs', factor: LB_IN_KG },
+] as const;
+const DISTANCE_COLUMNS = [
+  { column: 'distance_km', factor: 1000 },
+  { column: 'distance_miles', factor: MILE_IN_M },
+] as const;
+
+interface Column {
+  column: string;
+  factor: number;
+}
 
 const SET_TYPES: Partial<Record<string, SetType>> = {
   normal: 'normal',
@@ -26,8 +42,8 @@ function scale(value: number | null, factor: number): number | null {
   return value === null ? null : value * factor;
 }
 
-function parseSet(row: CsvRow, issues: ImportIssue[]): WorkoutSet | null {
-  const values = ['weight_kg', 'reps', 'distance_km', 'duration_seconds'].map((column) => ({
+function parseSet(row: CsvRow, weightIn: Column, distanceIn: Column, issues: ImportIssue[]): WorkoutSet | null {
+  const values = [weightIn.column, 'reps', distanceIn.column, 'duration_seconds'].map((column) => ({
     text: row.get(column),
     value: parseNumber(row.get(column)),
   }));
@@ -53,9 +69,9 @@ function parseSet(row: CsvRow, issues: ImportIssue[]): WorkoutSet | null {
 
   return {
     type: type ?? 'normal',
-    weightKg: weight,
+    weightKg: scale(weight, weightIn.factor),
     reps,
-    distanceM: scale(distance, 1000),
+    distanceM: scale(distance, distanceIn.factor),
     durationS: duration,
     rpe: rpe ?? null,
   };
@@ -76,7 +92,9 @@ export const hevyParser: WorkoutParser = {
   parse(header, rows) {
     const missing = REQUIRED.find((column) => !header.includes(column));
     if (missing) throw new ImportError('missing-column', missing);
-    if (!header.includes('weight_kg')) throw new ImportError('missing-column', 'weight_kg');
+    const weightIn = WEIGHT_COLUMNS.find(({ column }) => header.includes(column));
+    if (!weightIn) throw new ImportError('missing-column', 'weight_kg');
+    const distanceIn = DISTANCE_COLUMNS.find(({ column }) => header.includes(column)) ?? DISTANCE_COLUMNS[0];
 
     const issues: ImportIssue[] = [];
     const workouts: Workout[] = [];
@@ -95,7 +113,7 @@ export const hevyParser: WorkoutParser = {
         issues.push({ line: row.line, code: 'exercise', value: '' });
         continue;
       }
-      const set = parseSet(row, issues);
+      const set = parseSet(row, weightIn, distanceIn, issues);
       if (!set) continue;
 
       // Titel und Start allein sind nicht eindeutig, zusammenhängende Zeilen schon.
@@ -116,6 +134,6 @@ export const hevyParser: WorkoutParser = {
     }
 
     workouts.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-    return { source: 'hevy', unit: 'kg', workouts, issues };
+    return { source: 'hevy', unit: weightIn.unit, workouts, issues };
   },
 };
