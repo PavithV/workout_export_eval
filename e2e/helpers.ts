@@ -7,3 +7,8 @@ export async function upload(page: Page, file: string | { name: string; content:
       : { name: file.name, mimeType: 'application/octet-stream', buffer: Buffer.from(file.content) },
   );
 }
+
+/** Auswahl im Abschnitt Kraft. Andere Auswahlfelder können Übungsnamen in der Beschriftung haben. */
+export function exerciseSelect(page: Page) {
+  return page.locator('#uebungen').getByRole('combobox');
+}
