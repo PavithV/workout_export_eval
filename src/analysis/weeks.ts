@@ -32,14 +32,19 @@ export function listWeeks(workouts: Workout[]): string[] {
   return weeks;
 }
 
+/** Die Woche des letzten Trainings gilt als laufend, außer es war an einem Sonntag. */
+export function lastWeekIsRunning(workouts: Workout[]): boolean {
+  const last = workouts.at(-1);
+  return last !== undefined && toDay(last.start).getUTCDay() !== 0;
+}
+
 /**
- * Die letzten vier abgeschlossenen Wochen und die vier davor. Die Woche des letzten Trainings
- * gilt als laufend, außer es war an einem Sonntag. Ohne vier volle Vorwochen gibt es keinen Vergleich.
+ * Die letzten vier abgeschlossenen Wochen und die vier davor.
+ * Ohne vier volle Vorwochen gibt es keinen Vergleich.
  */
 export function comparePeriods(workouts: Workout[]): { recent: string[]; previous: string[] } {
   const weeks = listWeeks(workouts);
-  const last = workouts.at(-1);
-  const complete = last && toDay(last.start).getUTCDay() !== 0 ? weeks.slice(0, -1) : weeks;
+  const complete = lastWeekIsRunning(workouts) ? weeks.slice(0, -1) : weeks;
   const previous = complete.slice(-2 * WINDOW, -WINDOW);
   return { recent: complete.slice(-WINDOW), previous: previous.length === WINDOW ? previous : [] };
 }
