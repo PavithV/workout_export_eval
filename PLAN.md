@@ -1,10 +1,12 @@
 # Plan: Workout-Export-Auswertung
 
-Stand: 21.12.2026. Status: freigegeben am 21.12.2026, in Umsetzung.
+Stand: 21.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 10 umgesetzt, Merge nach `main` steht aus.
 
 WebApp, in die man den CSV-Export einer Workout-App lädt und Trainingsanalysen bekommt. Alles läuft im Browser: kein Backend, kein Login, keine Daten verlassen das Gerät.
 
-## Entscheidungen, die du mit der Freigabe bestätigst
+## Entscheidungen bei der Freigabe
+
+Alle vier Vorschläge wurden bestätigt.
 
 | # | Frage | Vorschlag | Alternative |
 |---|---|---|---|
@@ -55,6 +57,7 @@ Zu E1: Die gefundenen Quellen klären die Zählweise nicht. Die Regel wird desha
 - *Arbeitssatz* = Satz mit Wiederholungen, der weder Warm-up noch Verlängerung durch einen Drop-Set ist (E1). `failure` zählt als normaler Arbeitssatz.
 - Wochen laufen von Montag bis Sonntag (ISO). Wochen ohne Training zählen als 0, aber erst ab dem ersten Training in der Datei. Gibt es weniger als 4 abgeschlossene Wochen, wird über die vorhandenen gemittelt.
 - „Aktuell“ bezieht sich auf das letzte Datum in der Datei, nicht auf heute. So ändern sich Ergebnisse alter Dateien nicht.
+- Die Woche des letzten Trainings gilt als laufend und zählt nicht im Schnitt, außer das letzte Training war an einem Sonntag.
 - Gibt es für eine Analyse zu wenig Daten, steht dort ein Satz mit dem Grund statt eines leeren Charts.
 
 ### MVP 1: Trainingsübersicht
@@ -70,6 +73,7 @@ Bestes geschätztes 1RM (e1RM) pro Einheit als Linie, dazu das Volumen je Einhei
 
 ### MVP 3: Persönliche Rekorde
 Je Übung: höchstes Gewicht, bestes e1RM, bestes Satzvolumen, meiste Wdh. (Bodyweight), jeweils mit Datum. Dazu eine Liste der neuesten Rekorde. Der erste Wert einer Übung ist Ausgangswert, kein Rekord; Gleichstand ist kein neuer Rekord.
+Die Liste zeigt die 8 neuesten Rekorde und nur Gewicht und Wdh., weil derselbe Satz sonst oft mehrfach auftaucht. e1RM und Satzvolumen stehen bei der jeweiligen Übung.
 **Warum:** in fast allen Apps vorhanden, hoher Nutzen und fast dieselbe Logik wie MVP 2.
 
 ### MVP 4: Sätze pro Muskelgruppe und Woche
@@ -81,6 +85,7 @@ Zielmuskel zählt 1, Hilfsmuskel 0,5. Schnitt der letzten 4 abgeschlossenen Woch
 - Bereich und 0,5-Zählung kommen aus verschiedenen Arbeiten, passen also nur ungefähr zusammen.
 
 Nicht zugeordnete Übungen erscheinen sichtbar mit ihrer Satzzahl und lassen sich von Hand zuordnen. Sie fallen nie still aus der Rechnung.
+Eine eigene Zuordnung nennt genau einen Muskel oder „Keinen davon“ und ersetzt Ziel- und Hilfsmuskeln des Katalogs. Sie lässt sich zurücknehmen.
 
 ### MVP 5: Wiederholungsbereiche
 Anteil der Arbeitssätze mit 1–8, 9–15 und über 15 Wdh., gesamt und je Übung.
@@ -200,7 +205,7 @@ interface ImportResult {
 interface WorkoutParser {
   id: string;
   matches(header: string[]): boolean;
-  parse(rows: CsvRow[]): ImportResult;   // CsvRow = Werte nach Spaltenname + Zeilennummer
+  parse(header: string[], rows: CsvRow[]): ImportResult;   // CsvRow = Werte nach Spaltenname + Zeilennummer
 }
 
 const parsers: WorkoutParser[] = [hevyParser];
@@ -219,16 +224,24 @@ Auch Hevy veröffentlicht keine Spezifikation. Grundlage sind die Struktur des B
 - Ein Übungsblock = aufeinanderfolgende Zeilen mit gleicher Übung und gleichem Superset, solange `set_index` steigt.
 - Vier Datumsformate: App englisch `5 Sep 2026, 18:10`, App deutsch `5 Sept. 2026, 18:10`, Web englisch `Sep 5, 2026, 6:10 PM`, Web deutsch `05.09.2026, 18:10`. Ein eigener kleiner Datumsleser, kein `Date.parse`, weil das je nach Browser abweicht. Andere Sprachen ergeben eine verständliche Meldung.
 
+### Oberfläche
+
+- Eine neuere Dateiauswahl gewinnt, auch wenn eine ältere Datei später fertig wird.
+- Das Dateifeld bleibt dauerhaft im Dokument. Wird es bei offenem Dateidialog ersetzt, geht die Auswahl verloren.
+- Die Tabellen unter den Charts erzeugen ihre Zeilen erst beim Aufklappen. Bei 100.000 Sätzen sinkt die Zahl der Elemente so von rund 49.000 auf 7.700.
+- Nach dem Laden springt der Fokus auf die Überschrift des Ergebnisses, weil der Upload-Knopf der Startseite dann weg ist.
+
 ### Muskel-Katalog
 
-- Selbst gepflegte Liste der rund 100 gängigsten Hevy-Übungen mit Ziel- und Hilfsmuskeln, deutschem Namen und Lastart (`external`, `bodyweight`, `assisted`). Unbekannte Übungen gelten als `external`.
+- Selbst gepflegte Liste mit 35 Einträgen und rund 200 Namen (Englisch und Deutsch), je Eintrag Ziel- und Hilfsmuskeln und Lastart. Unbekannte Übungen gelten als `external`.
+- Gesucht wird erst der volle Name, dann der ohne Gerät in Klammern. Das Gerät kann die Lastart ändern: „(Assisted)“ wird `assisted`, ein Crunch an Maschine oder Kabel wird `external`.
 - Die App exportiert Übungsnamen übersetzt, die Hevy-Website englisch. Darum beide Sprachen.
 - Eigene Zuordnungen gehen vor und liegen im `localStorage`. Ist der gesperrt oder defekt, funktioniert die App ohne Speicherung weiter.
-- Zur Gegenkontrolle dient `free-exercise-db` (Unlicense). Aus Projekten mit unklarer Lizenz wird nichts kopiert.
+- Zur Gegenkontrolle ist `free-exercise-db` (Unlicense) vorgesehen, das steht noch aus (Abschnitt 9). Aus Projekten mit unklarer Lizenz wird nichts kopiert.
 
 ## 5. Edge Cases beim Import
 
-**Grundsatz:** Eine kaputte Zeile verwirft nur diese Zeile. Eine unbrauchbare Datei ergibt eine klare Meldung, und bereits geladene Analysen bleiben stehen. Übersprungene Zeilen werden mit Anzahl, Zeilennummer und Grund angezeigt.
+**Grundsatz:** Eine kaputte Zeile verwirft nur diese Zeile. Eine unbrauchbare Datei ergibt eine klare Meldung, und bereits geladene Analysen bleiben stehen. Übersprungene Zeilen werden mit Anzahl, Zeilennummer und Grund angezeigt, einzeln aufgeführt sind die ersten 100.
 
 | Fall | Verhalten |
 |---|---|
@@ -250,8 +263,8 @@ Auch Hevy veröffentlicht keine Spezifikation. Grundlage sind die Struktur des B
 | **Assistiert** (`Pull Up (Assisted)`) | das Gewicht ist Hilfe, keine Last: nur Satz- und Wdh.-Zählung |
 | **Cardio** (Distanz/Dauer) | zählt für Einheiten und Dauer, nicht für Arbeitssätze, Muskelsätze oder Rekorde |
 | Halteübungen (nur Dauer, z. B. Plank) | zählen nur in MVP 4, und nur wenn die Übung einem Muskel zugeordnet ist |
-| **Sehr große Datei** | Lesen in Stücken mit Fortschrittsanzeige, Grenze 50 MB. Ziel: 100.000 Sätze in unter 10 s bei bedienbarer Seite. Ein Web Worker kommt nur, falls die Messung das verfehlt. |
-| **Leere Datei**, nur Header | „Die Datei enthält keine Trainings.“ |
+| **Sehr große Datei** | Lesen in Stücken mit Fortschrittsanzeige, Grenze 50 MB. Ziel: 100.000 Sätze in unter 10 s bei bedienbarer Seite. Gemessen in Schritt 10 auf dem Entwicklungsrechner: 2,0 s in Chromium, 4,1 s in WebKit. Die Seite reagierte dabei am Stück höchstens 0,8 s und 2,0 s nicht. Ein Web Worker ist deshalb nicht eingebaut. |
+| **Leere Datei**, nur Header | „Die Datei enthält keine lesbaren Trainings“ |
 | **Falsche Datei** (Bild, PDF, anderes CSV, Hevy-Körpermaße) | „Das ist kein unterstützter Workout-Export“ mit Exportanleitung. Entschieden wird nach Inhalt, nicht nach Dateiendung. |
 | **Abgeschnittene Datei**, offene Quotes | lesbare Zeilen auswerten, Rest melden |
 | BOM, CRLF und LF gemischt, Umbruch in Zellen, Umlaute, Emoji | werden korrekt gelesen |
@@ -290,8 +303,8 @@ Getestet wird der gebaute statische Export, nicht der Dev-Server. Mobile = iPhon
 4. Übung wählen, Verlauf und Rekorde wechseln
 5. Unbekannte Übung zuordnen, Satzzahl ändert sich, Zuordnung bleibt nach Neuladen und erneutem Upload
 6. lbs-Datei zeigt lbs
-7. Große, zur Laufzeit erzeugte Datei bleibt bedienbar
-8. **Datenschutz:** Nach dem Upload gibt es keine Anfrage an fremde Hosts und keine, die Daten sendet
+7. Große, zur Laufzeit erzeugte Datei bleibt bedienbar. Die Grenze im Test ist 30 s statt 10 s, weil dort mehrere Browser zugleich laufen.
+8. **Datenschutz:** Die Auswertung läuft offline und löst keine einzige Anfrage aus. Beim Laden der Seite wird nur der eigene Host angefragt.
 9. Kein horizontales Scrollen auf dem Smartphone, Upload per Tastatur bedienbar
 
 ### Testdaten
@@ -301,30 +314,40 @@ Nur synthetische Fixtures mit erfundenen Titeln, Daten und Gewichten, klein genu
 ## 7. Qualität
 
 - **ESLint strict:** `typescript-eslint` `strictTypeChecked` plus `eslint-config-next`, 0 Warnungen erlaubt.
-- **Lint-Regel für den Datenschutz ab Schritt 0:** `fetch`, `XMLHttpRequest`, `WebSocket` und `navigator.sendBeacon` sind verboten. Zusätzlich verbietet eine Content-Security-Policy Verbindungen zu fremden Hosts.
+- **Lint-Regel für den Datenschutz ab Schritt 0:** `fetch`, `XMLHttpRequest`, `WebSocket` und `navigator.sendBeacon` sind verboten. Zusätzlich verbietet eine Content-Security-Policy Verbindungen zu fremden Hosts. Inline-Skripte bleiben erlaubt, weil der statische Next.js-Export sie braucht.
+- **Lint-Regel für Zahlen (Schritt 10):** In `src/components/` müssen Zahlen durch `formatNumber()`. Anlass war „5000“ statt „5.000“, die Regel fand zehn weitere Stellen.
 - **Ein Befehl:** `npm run check` führt nacheinander `tsc`, `eslint`, `vitest run` und `playwright test` aus und bricht beim ersten Fehler ab. Playwright baut die App vorher selbst.
-- **CI:** Ein GitHub-Actions-Workflow für jeden Push auf jeden Branch mit Node 24: `npm ci`, Playwright-Browser installieren, `npm run check`. Bei Fehlern wird der Playwright-Report angehängt.
+- **CI:** Ein GitHub-Actions-Workflow für jeden Push auf jeden Branch mit Node 24: `npm ci`, Playwright-Browser installieren, `npm run check`. Bei Fehlern wird der Playwright-Report angehängt. Fehlgeschlagene Browser-Tests erscheinen zusätzlich als Anmerkung am Lauf, weil die Logs nur angemeldet lesbar sind.
 - **Schutz des echten Exports:** `.gitignore` sperrt `*.csv` überall außer in `tests/fixtures/`.
 
 ## 8. Umsetzung in Schritten
 
 Jeder Schritt ist ein eigener Branch und PR, liefert etwas Sichtbares und ist erst fertig, wenn `npm run check` grün ist.
 
-| # | Branch | Ergebnis | Nachweis |
-|---|---|---|---|
-| 0 | `chore/setup` | Startseite, `.gitignore`, `npm run check`, CI | ein Unit- und ein UI-Test grün, lokal und in CI |
-| 1 | `feat/hevy-upload` | Englischen Hevy-Export laden, Anzahl Einheiten, Sätze und Zeitraum sehen; falsche oder leere Datei ergibt eine Meldung | Flow 2, Parser-Tests |
-| 2 | `feat/import-robustness` | Defekte Zeilen, fehlende Felder, Satztypen, Supersets, Bodyweight, Cardio; Hinweisliste | Flow 3, Tests je Edge Case |
-| 3 | `feat/import-units-dates` | lbs, Meilen, deutsche und Web-Datumsformate | Flow 6, Umrechnungs- und Datumstests |
-| 4 | `feat/overview` | MVP 1 | Wochen-, Median- und Vergleichstests |
-| 5 | `feat/exercise-strength` | Übungsauswahl und MVP 2, Katalog mit Namen und Lastart | e1RM- und Volumentests, assistierte und Bodyweight-Übungen ohne e1RM |
-| 6 | `feat/records` | MVP 3 | Flow 4, Rekordtests mit Gleichstand und Erstwert |
-| 7 | `feat/muscle-sets` | Muskeln im Katalog und MVP 4, unbekannte Übungen sichtbar | Zähl- und Katalogtests |
-| 8 | `feat/muscle-assignment` | Eigene Zuordnung, gespeichert im Browser | Flow 5 |
-| 9 | `feat/rep-ranges` | MVP 5 | Grenzwerte 8/9 und 15/16, Flow 1 |
-| 10 | `feat/release-hardening` | Große Dateien, Datenschutz, Tastatur und Mobile, README | Flows 7, 8, 9 |
+| # | Branch | Ergebnis | Nachweis | Status |
+|---|---|---|---|---|
+| 0 | `chore/setup` | Startseite, `.gitignore`, `npm run check`, CI | ein Unit- und ein UI-Test grün, lokal und in CI | erledigt |
+| 1 | `feat/hevy-upload` | Englischen Hevy-Export laden, Anzahl Einheiten, Sätze und Zeitraum sehen; falsche oder leere Datei ergibt eine Meldung | Flow 2, Parser-Tests | erledigt |
+| 2 | `feat/import-robustness` | Defekte Zeilen, fehlende Felder, Satztypen, Supersets, Bodyweight, Cardio; Hinweisliste | Flow 3, Tests je Edge Case | erledigt |
+| 3 | `feat/import-units-dates` | lbs, Meilen, deutsche und Web-Datumsformate | Flow 6, Umrechnungs- und Datumstests | erledigt |
+| 4 | `feat/overview` | MVP 1 | Wochen-, Median- und Vergleichstests | erledigt |
+| 5 | `feat/exercise-strength` | Übungsauswahl und MVP 2, Katalog mit Namen und Lastart | e1RM- und Volumentests, assistierte und Bodyweight-Übungen ohne e1RM | erledigt |
+| 6 | `feat/records` | MVP 3 | Flow 4, Rekordtests mit Gleichstand und Erstwert | erledigt |
+| 7 | `feat/muscle-sets` | Muskeln im Katalog und MVP 4, unbekannte Übungen sichtbar | Zähl- und Katalogtests | erledigt |
+| 8 | `feat/muscle-assignment` | Eigene Zuordnung, gespeichert im Browser | Flow 5 | erledigt |
+| 9 | `feat/rep-ranges` | MVP 5 | Grenzwerte 8/9 und 15/16, Flow 1 | erledigt |
+| 10 | `feat/release-hardening` | Große Dateien, Datenschutz, Tastatur und Mobile, README | Flows 7, 8, 9 | erledigt |
 
 Schritt 0 bis 4 ergeben bereits eine nutzbare App.
+
+### Abweichungen vom Plan
+
+| Schritt | Abweichung | Grund |
+|---|---|---|
+| alle | ein gemeinsamer PR statt einem je Schritt | die Branches bauen aufeinander auf, `feat/release-hardening` enthält alle Schritte |
+| 5 und 7 | die Muskeln kamen schon in Schritt 5 in den Katalog | Namen, Lastart und Muskeln stehen in derselben Liste |
+| 7 | keine Gegenkontrolle mit `free-exercise-db` | nicht erledigt, siehe Abschnitt 9 |
+| 10 | Test für die Zahlenformatierung im Commit nach dem Fix statt im selben | er gehört zum Test für große Dateien, der danach committet wurde |
 
 ### Regeln für die Umsetzung
 
@@ -339,8 +362,11 @@ Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 | Punkt | Umgang |
 |---|---|
 | Muskel-Zuordnung ist teils Ermessenssache | Zuordnung je Übung anzeigen und änderbar machen |
-| Deutsche Übungsnamen in Hevy sind noch nicht vollständig geprüft | was der Katalog nicht kennt, landet sichtbar bei „nicht zugeordnet“ |
+| Muskel-Katalog ist nicht gegen eine zweite Quelle geprüft | mit `free-exercise-db` abgleichen |
+| Von den deutschen Übungsnamen sind nur „Bankdrücken (Langhantel)“ und „Klimmzug“ belegt | was der Katalog nicht kennt, landet sichtbar bei „nicht zugeordnet“ |
 | Hevy kann das Format jederzeit ändern | Lesen nach Spaltennamen, klare Meldung statt falscher Zahlen |
 | Der Beispiel-Export enthält nur normale Sätze mit Gewicht und Wdh. | alle anderen Fälle sind nur über synthetische Fixtures und die Importer-Quellen abgesichert |
 | Kurzhanteln: Gewicht je Hantel oder gesamt ist nicht erkennbar | Volumen nur innerhalb einer Übung vergleichen |
+| Große Dateien sind nicht auf einem echten Smartphone gemessen | nachholen; reagiert die Seite dort zu lange nicht, kommt ein Web Worker |
+| npm meldet ESLint 9 als nicht mehr unterstützt | auf 10 wechseln, sobald die Plugins aus `eslint-config-next` es erlauben (Abschnitt 4) |
 | Hosting | nicht Teil dieses Plans; der statische Export läuft auf jedem Webspace |
