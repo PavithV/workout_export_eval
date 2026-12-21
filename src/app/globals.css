@@ -48,6 +48,12 @@
     box-shadow: 0 0 0 2px var(--color-pin);
   }
 
+  /* Nur per Skript fokussierte Überschrift, kein Bedienelement. */
+  h1:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   button,
   summary,
   select {
