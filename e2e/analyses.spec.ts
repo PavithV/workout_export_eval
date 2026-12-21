@@ -14,7 +14,7 @@ test('Übersicht vergleicht die letzten vier Wochen mit den vier davor', async (
 });
 
 test('Kraftverlauf zeigt für jede Einheit den besten Satz', async ({ page }) => {
-  await page.getByLabel('Übung').selectOption('Bench Press (Barbell)');
+  await page.getByRole('combobox', { name: 'Übung' }).selectOption('Bench Press (Barbell)');
   const chart = page.getByRole('figure').filter({ hasText: 'Geschätztes 1RM' });
   await chart.getByText('Werte als Tabelle').click();
   const latest = chart.getByRole('row').nth(1);
@@ -24,6 +24,7 @@ test('Kraftverlauf zeigt für jede Einheit den besten Satz', async ({ page }) =>
 
 test('lbs-Export zeigt Gewichte in lbs', async ({ page }) => {
   await upload(page, 'hevy-german-lbs.csv');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 Einheiten, 3 Sätze');
   const chart = page.getByRole('figure').filter({ hasText: 'Geschätztes 1RM' });
   await chart.getByText('Werte als Tabelle').click();
   // 225 × 36 / 32 = 253,125 lbs
@@ -31,25 +32,35 @@ test('lbs-Export zeigt Gewichte in lbs', async ({ page }) => {
 });
 
 test('nach dem Laden einer anderen Datei mit gleichem Start passt die Übungsauswahl', async ({ page }) => {
-  await page.getByLabel('Übung').selectOption('Garagen-Rudern');
+  await page.getByRole('combobox', { name: 'Übung' }).selectOption('Garagen-Rudern');
   const header = 'title,start_time,end_time,exercise_title,set_type,weight_kg,reps';
   await upload(page, { name: 'zweite.csv', content: `${header}\nTest,"5 Jan 2026, 18:00","5 Jan 2026, 18:45",Squat (Barbell),normal,100,5` });
-  await expect(page.getByLabel('Übung')).toHaveValue('Squat (Barbell)');
+  await expect(page.getByRole('combobox', { name: 'Übung' })).toHaveValue('Squat (Barbell)');
   await expect(page.getByRole('figure').filter({ hasText: 'Geschätztes 1RM' })).toBeVisible();
 });
 
 test('Bestwerte wechseln mit der Übung, neue Rekorde stehen oben', async ({ page }) => {
-  await page.getByLabel('Übung').selectOption('Bench Press (Barbell)');
+  await page.getByRole('combobox', { name: 'Übung' }).selectOption('Bench Press (Barbell)');
   const bests = page.getByRole('table', { name: 'Deine Bestwerte' });
   await expect(bests.getByRole('row', { name: 'Höchstes Gewicht' })).toContainText('100 kg');
   // 100 × 8 = 800 kg
   await expect(bests.getByRole('row', { name: 'Meistes Volumen in einem Satz' })).toContainText('800 kg');
 
-  await page.getByLabel('Übung').selectOption('Garagen-Rudern');
+  await page.getByRole('combobox', { name: 'Übung' }).selectOption('Garagen-Rudern');
   await expect(bests.getByRole('row', { name: 'Höchstes Gewicht' })).toContainText('50 kg');
 
   const first = page.getByRole('list', { name: 'Letzte Rekorde' }).getByRole('listitem').first();
   await expect(first).toContainText('Bench Press (Barbell)');
   await expect(first).toContainText('100 kg');
   await expect(first).toContainText('vorher 97,5 kg');
+});
+
+test('Sätze pro Muskel zählen Hilfsmuskeln halb und nennen unbekannte Übungen', async ({ page }) => {
+  const table = page.getByRole('table', { name: 'Sätze pro Muskel und Woche' });
+  // Je Woche 3× Bankdrücken, 2× Trizepsdrücken, 1× Plank: Trizeps 2 + 3 × 0,5 = 3,5
+  await expect(table.getByRole('row', { name: 'Trizeps' })).toContainText('3,5');
+  await expect(table.getByRole('row', { name: 'Brust' })).toContainText('3');
+  await expect(table.getByRole('row', { name: 'Rumpf' })).toContainText('1');
+  // 4 Wochen × 1 + 5 Wochen × 2 = 14 Sätze
+  await expect(page.getByRole('list', { name: 'Nicht zugeordnete Übungen' })).toContainText('Garagen-Rudern14 Sätze');
 });

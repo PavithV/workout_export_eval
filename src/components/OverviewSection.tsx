@@ -1,5 +1,4 @@
 import { overview, weeklyTotals, type PeriodSummary } from '@/analysis/overview';
-import { comparePeriods } from '@/analysis/weeks';
 import { formatNumber } from '@/domain/numbers';
 import type { Workout } from '@/domain/types';
 import { Section } from './Section';
@@ -14,10 +13,9 @@ const ROWS: { label: string; value: (period: PeriodSummary) => string }[] = [
   },
 ];
 
-export function OverviewSection({ workouts }: { workouts: Workout[] }) {
+export function OverviewSection({ workouts, lastIsRunning }: { workouts: Workout[]; lastIsRunning: boolean }) {
   const { recent, previous } = overview(workouts);
   const totals = weeklyTotals(workouts);
-  const lastIsRunning = comparePeriods(workouts).recent.at(-1) !== totals.at(-1)?.week;
   return (
     <Section id="uebersicht" title="Wie regelmäßig du trainierst">
       {recent ? (
