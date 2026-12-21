@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { formatDate } from '@/domain/dates';
+import { workingSets } from '@/domain/sets';
 import type { ImportResult } from '@/domain/types';
+import { IssueList } from './IssueList';
 
 interface Props {
   result: ImportResult;
@@ -8,8 +10,8 @@ interface Props {
   children: ReactNode;
 }
 
-export function Report({ result: { workouts }, picker, children }: Props) {
-  const setCount = workouts.flatMap((workout) => workout.blocks).reduce((sum, block) => sum + block.sets.length, 0);
+export function Report({ result: { workouts, issues }, picker, children }: Props) {
+  const setCount = workouts.flatMap((workout) => workout.blocks).reduce((sum, block) => sum + workingSets(block).length, 0);
   return (
     <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -24,6 +26,7 @@ export function Report({ result: { workouts }, picker, children }: Props) {
         {picker}
       </div>
       {children}
+      {issues.length > 0 && <IssueList issues={issues} />}
     </main>
   );
 }

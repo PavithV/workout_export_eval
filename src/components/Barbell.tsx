@@ -13,9 +13,9 @@ export function Barbell({ loaded }: { loaded: number }) {
   const count = Math.round(loaded * PLATES.length);
   return (
     <svg viewBox="0 0 1000 220" className="block w-full" aria-hidden="true">
-      <rect x="0" y="103" width="1000" height="14" rx="3" className="fill-rail" />
-      <rect x="40" y="97" width={COLLAR - 40} height="26" rx="4" className="fill-rail" />
-      <rect x="700" y="97" width={COLLAR - 40} height="26" rx="4" className="fill-rail" />
+      <rect x={COLLAR} y="103" width={1000 - 2 * COLLAR} height="14" className="fill-rail" />
+      <rect x="0" y="97" width={COLLAR} height="26" rx="4" className="fill-rail" />
+      <rect x={1000 - COLLAR} y="97" width={COLLAR} height="26" rx="4" className="fill-rail" />
       <rect x={COLLAR - 6} y="80" width="14" height="60" rx="3" className="fill-steel" />
       <rect x="692" y="80" width="14" height="60" rx="3" className="fill-steel" />
       {PLATES.slice(0, count).map(({ width, height, className }, i) => {

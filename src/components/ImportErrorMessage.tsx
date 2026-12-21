@@ -1,4 +1,5 @@
 import type { ImportError } from '@/import/errors';
+import { IssueList } from './IssueList';
 
 function describe({ code, detail }: ImportError): { title: string; help: string } {
   switch (code) {
@@ -18,9 +19,12 @@ function describe({ code, detail }: ImportError): { title: string; help: string 
 export function ImportErrorMessage({ error }: { error: ImportError }) {
   const { title, help } = describe(error);
   return (
-    <div role="alert" className="mt-6 max-w-2xl border-l-4 border-record bg-chalk px-5 py-4">
-      <p className="font-bold">{title}</p>
-      <p className="mt-1 text-steel">{help}</p>
-    </div>
+    <>
+      <div role="alert" className="mt-6 max-w-2xl border-l-4 border-record bg-chalk px-5 py-4">
+        <p className="font-bold">{title}</p>
+        <p className="mt-1 text-steel">{help}</p>
+      </div>
+      {error.issues.length > 0 && <IssueList issues={error.issues} />}
+    </>
   );
 }
