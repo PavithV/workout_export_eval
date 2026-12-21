@@ -62,5 +62,39 @@ test('Sätze pro Muskel zählen Hilfsmuskeln halb und nennen unbekannte Übungen
   await expect(table.getByRole('row', { name: 'Brust' })).toContainText('3');
   await expect(table.getByRole('row', { name: 'Rumpf' })).toContainText('1');
   // 4 Wochen × 1 + 5 Wochen × 2 = 14 Sätze
-  await expect(page.getByRole('list', { name: 'Nicht zugeordnete Übungen' })).toContainText('Garagen-Rudern14 Sätze');
+  await expect(page.getByRole('list', { name: 'Nicht zugeordnete Übungen' })).toContainText('Garagen-Rudern, 14 Sätze');
+});
+
+test('eigene Zuordnung zählt sofort, bleibt nach dem Neuladen und lässt sich zurücknehmen', async ({ page }) => {
+  const back = page.getByRole('table', { name: 'Sätze pro Muskel und Woche' }).getByRole('row', { name: 'Rücken' });
+  const unassigned = page.getByRole('list', { name: 'Nicht zugeordnete Übungen' });
+  await expect(back.getByRole('cell').first()).toHaveText('0');
+
+  await unassigned.getByRole('combobox', { name: 'Garagen-Rudern' }).selectOption({ label: 'Rücken' });
+  await expect(back.getByRole('cell').first()).toHaveText('2');
+  await expect(unassigned).toHaveCount(0);
+
+  await page.reload();
+  await upload(page, 'hevy-nine-weeks.csv');
+  await expect(back.getByRole('cell').first()).toHaveText('2');
+
+  await page.getByText('Zuordnung aller Übungen ansehen und ändern').click();
+  await page.getByRole('list', { name: 'Alle Übungen' }).getByRole('combobox', { name: 'Garagen-Rudern' }).selectOption('');
+  await expect(back.getByRole('cell').first()).toHaveText('0');
+  await expect(unassigned).toBeVisible();
+});
+
+test('ohne localStorage bleibt die Auswertung nutzbar', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.reload();
+  await upload(page, 'hevy-nine-weeks.csv');
+  await page.getByRole('combobox', { name: 'Garagen-Rudern' }).selectOption({ label: 'Rücken' });
+  await page.getByText('Zuordnung aller Übungen ansehen und ändern').click();
+  await expect(page.getByText('Dein Browser lässt das Speichern nicht zu')).toBeVisible();
 });

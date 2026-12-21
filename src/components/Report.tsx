@@ -1,10 +1,10 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { muscleSets } from '@/analysis/muscleSets';
 import { countSets } from '@/analysis/overview';
 import { sessionsByExercise } from '@/analysis/strength';
 import { lastWeekIsRunning } from '@/analysis/weeks';
 import { formatDate } from '@/domain/dates';
-import { describeExercise } from '@/domain/exercises';
+import { loadAssignments, saveAssignments, targetsFor, type Assignment } from '@/domain/assignments';
 import type { ImportResult } from '@/domain/types';
 import { ExerciseSection } from './ExerciseSection';
 import { IssueList } from './IssueList';
@@ -20,9 +20,21 @@ interface Props {
 
 export function Report({ result: { workouts, issues, unit }, picker, children }: Props) {
   const sessions = useMemo(() => sessionsByExercise(workouts), [workouts]);
-  const muscleReport = useMemo(() => muscleSets(workouts, (name) => describeExercise(name).muscles), [workouts]);
+  // Report erscheint erst nach dem Upload, also nie auf dem Server: localStorage ist hier vorhanden.
+  const [assignments, setAssignments] = useState(() => loadAssignments(() => window.localStorage));
+  const [storageFailed, setStorageFailed] = useState(false);
+  const muscleReport = useMemo(() => muscleSets(workouts, (name) => targetsFor(name, assignments)), [workouts, assignments]);
   const lastIsRunning = lastWeekIsRunning(workouts);
   const setCount = workouts.reduce((sum, workout) => sum + countSets(workout), 0);
+
+  function assign(exercise: string, assignment: Assignment | null) {
+    const next = new Map(assignments);
+    if (assignment === null) next.delete(exercise);
+    else next.set(exercise, assignment);
+    setAssignments(next);
+    setStorageFailed(!saveAssignments(next, () => window.localStorage));
+  }
+
   return (
     <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -39,7 +51,14 @@ export function Report({ result: { workouts, issues, unit }, picker, children }:
       {children}
       {issues.length > 0 && <IssueList issues={issues} />}
       <OverviewSection workouts={workouts} lastIsRunning={lastIsRunning} />
-      <MuscleSection report={muscleReport} lastIsRunning={lastIsRunning} />
+      <MuscleSection
+        report={muscleReport}
+        lastIsRunning={lastIsRunning}
+        exercises={[...sessions.keys()].sort((a, b) => a.localeCompare(b, 'de'))}
+        assignments={assignments}
+        onAssign={assign}
+        storageFailed={storageFailed}
+      />
       {sessions.size > 0 && <ExerciseSection sessions={sessions} unit={unit} />}
       <RecordsSection sessions={sessions} unit={unit} />
     </main>
