@@ -156,13 +156,46 @@ test('Wiederholungsbereiche gesamt und je Übung', async ({ page }) => {
   await expect(table.getByRole('row').nth(1)).toContainText('9 Sätze50 %');
 });
 
-test('nach dem Upload sind alle fünf Analysen da', async ({ page }) => {
+test('Rückblick startet beim letzten vollen Monat und wechselt zum Jahr', async ({ page }) => {
+  const section = page.locator('#rueckblick');
+  const totals = section.getByRole('table', { name: 'Kennzahlen des Zeitraums' });
+  const period = section.getByRole('combobox', { name: 'Zeitraum' });
+  await expect(period).toHaveValue('2026-02');
+  // Vier Montage im Februar mit je 3 + 2 + 2 = 7 Sätzen, Plank hat keine Wiederholungen
+  await expect(totals.getByRole('row', { name: 'Einheiten' }).getByRole('cell')).toHaveText(['4']);
+  await expect(totals.getByRole('row', { name: 'Sätze' }).getByRole('cell')).toHaveText(['28']);
+  await expect(section.getByText('Kein Vergleich, weil deine Datei erst am 5. Januar 2026 beginnt.')).toBeVisible();
+  await expect(section.getByRole('table', { name: 'Trainingstage' }).getByRole('cell', { name: 'Training' })).toHaveText(['2 Training', '9 Training', '16 Training', '23 Training']);
+  await expect(section.getByRole('list', { name: 'Größte Steigerungen' })).toContainText('Bench Press (Barbell)97,5 kgvorher 87,5 kg');
+
+  await period.selectOption('2026');
+  // 4 + 4 + 1 Einheiten, 4 × 6 + 5 × 7 = 59 Sätze
+  await expect(totals.getByRole('row', { name: 'Einheiten' }).getByRole('cell')).toHaveText(['9']);
+  await expect(totals.getByRole('row', { name: 'Sätze' }).getByRole('cell')).toHaveText(['59']);
+  await expect(section.getByText('2026 gilt als laufend')).toBeVisible();
+  const months = section.getByRole('figure').filter({ hasText: 'Einheiten je Monat' });
+  await months.getByText('Werte als Tabelle').click();
+  await expect(months.getByRole('row').filter({ hasText: 'Februar 2026' })).toContainText('4');
+});
+
+test('Rückblick vergleicht einen vollen Monat mit dem davor', async ({ page }) => {
+  const header = 'title,start_time,end_time,exercise_title,set_type,weight_kg,reps';
+  const row = (day: string, weight: number) => `Test,"${day}, 18:00","${day}, 18:45",Squat (Barbell),normal,${String(weight)},5`;
+  await upload(page, { name: 'zwei-monate.csv', content: [header, row('1 Jan 2026', 100), row('3 Feb 2026', 105), row('28 Feb 2026', 110)].join('\n') });
+  const totals = page.getByRole('table', { name: 'Kennzahlen des Zeitraums' });
+  await expect(totals.getByRole('columnheader')).toHaveText(['Februar 2026', 'Januar 2026']);
+  await expect(totals.getByRole('row', { name: 'Einheiten' }).getByRole('cell')).toHaveText(['2', '1']);
+  await expect(totals.getByRole('row', { name: 'Neue Rekorde' }).getByRole('cell')).toHaveText(['2', '0']);
+});
+
+test('nach dem Upload sind alle Analysen da', async ({ page }) => {
   for (const name of [
     'Wie regelmäßig du trainierst',
     'Wie viele Sätze jeder Muskel bekommt',
     'Wie sich deine Kraft entwickelt',
     'Deine letzten Rekorde',
     'In welchem Wiederholungsbereich du trainierst',
+    'Dein Monat und dein Jahr im Rückblick',
   ]) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }

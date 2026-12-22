@@ -11,6 +11,7 @@ import { ExerciseSection } from './ExerciseSection';
 import { IssueList } from './IssueList';
 import { MuscleSection } from './MuscleSection';
 import { OverviewSection } from './OverviewSection';
+import { PeriodSection } from './PeriodSection';
 import { RecordsSection } from './RecordsSection';
 import { RepRangeSection } from './RepRangeSection';
 import { SectionNav } from './SectionNav';
@@ -79,6 +80,7 @@ export function Report({ result: { workouts, issues, unit }, picker, children }:
       {sessions.size > 0 && <ExerciseSection sessions={sessions} unit={unit} />}
       <RecordsSection sessions={sessions} unit={unit} />
       <RepRangeSection workouts={workouts} exercises={exercises} />
+      <PeriodSection workouts={workouts} sessions={sessions} unit={unit} assignments={assignments} countSecondary={countSecondary} />
     </main>
   );
 }

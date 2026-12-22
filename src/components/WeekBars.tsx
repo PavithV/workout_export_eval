@@ -6,13 +6,15 @@ import { DataTable } from './DataTable';
 
 interface Props {
   title: string;
-  /** Aufsteigend nach Woche, die letzte darf noch laufen. */
+  /** Aufsteigend, je Eintrag der erste Tag der Woche oder des Monats. Der letzte Zeitraum darf noch laufen. */
   weeks: { week: string; value: number }[];
   unit: string;
   lastIsRunning: boolean;
+  /** Säulen sind Monate statt Wochen. */
+  monthly?: boolean;
 }
 
-export function WeekBars({ title, weeks, unit, lastIsRunning }: Props) {
+export function WeekBars({ title, weeks, unit, lastIsRunning, monthly = false }: Props) {
   return (
     <figure className="min-w-0">
       <figcaption className="font-bold">{title}</figcaption>
@@ -26,7 +28,7 @@ export function WeekBars({ title, weeks, unit, lastIsRunning }: Props) {
             cursor={{ fill: 'var(--color-rail)', fillOpacity: 0.4 }}
             content={({ payload }) => {
               const item = payload[0]?.payload as Props['weeks'][number] | undefined;
-              return item ? <ChartTooltip title={`Woche ab ${formatDate(item.week, 'short')}`} value={`${formatNumber(item.value)} ${unit}`} /> : null;
+              return item ? <ChartTooltip title={monthly ? formatDate(item.week, 'monthLong') : `Woche ab ${formatDate(item.week, 'short')}`} value={`${formatNumber(item.value)} ${unit}`} /> : null;
             }}
           />
           <Bar
@@ -39,7 +41,7 @@ export function WeekBars({ title, weeks, unit, lastIsRunning }: Props) {
           />
         </BarChart>
       </div>
-      <DataTable caption={title} columns={['Woche ab', unit]} rows={weeks.map(({ week, value }) => [formatDate(week, 'short'), formatNumber(value)])} />
+      <DataTable caption={title} columns={[monthly ? 'Monat' : 'Woche ab', unit]} rows={weeks.map(({ week, value }) => [formatDate(week, monthly ? 'monthLong' : 'short'), formatNumber(value)])} />
     </figure>
   );
 }

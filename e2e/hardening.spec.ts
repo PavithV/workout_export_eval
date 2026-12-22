@@ -42,7 +42,7 @@ test('Auswertung läuft offline und ohne eine einzige Anfrage', async ({ page, c
   await upload(page, 'hevy-nine-weeks.csv');
   await page.getByRole('combobox', { name: 'Garagen-Rudern' }).selectOption({ label: 'Rücken' });
   await exerciseSelect(page).selectOption('Triceps Pushdown');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(6);
   expect(requests).toEqual([]);
 });
 
@@ -75,6 +75,8 @@ test('nichts ragt seitlich heraus, auch nicht mit sehr langen Namen', async ({ p
   });
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
   for (const summary of await page.locator('summary').all()) await summary.click();
+  expect(await overflow(page)).toBe(0);
+  await page.setViewportSize({ width: 320, height: 700 });
   expect(await overflow(page)).toBe(0);
 });
 
