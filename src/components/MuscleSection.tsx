@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import type { MuscleSetReport } from '@/analysis/muscleSets';
+import { SET_RANGE, type MuscleSetReport } from '@/analysis/muscleSets';
 import type { Assignment, Assignments } from '@/domain/assignments';
 import { MUSCLES, type Muscle } from '@/domain/exercises';
 import { formatNumber } from '@/domain/numbers';
 import { AssignmentList } from './AssignmentList';
+import { BodyMap } from './BodyMap';
 import { PlateRow } from './PlateRow';
 import { Section } from './Section';
 import { WeekBars } from './WeekBars';
 
-/** Baz-Valle et al. 2022 */
-const RANGE: [number, number] = [12, 20];
+const ROW = 'grid grid-cols-[1fr_3rem_3rem_3.5rem] items-center gap-x-2 sm:grid-cols-[6.5rem_1fr_3rem_3rem_3.5rem] sm:gap-x-3';
 
 interface Props {
   report: MuscleSetReport;
@@ -35,7 +35,7 @@ export function MuscleSection({
   onCountSecondary,
 }: Props) {
   const [selected, setSelected] = useState<Muscle>(muscles[0]?.muscle ?? 'chest');
-  const scale = Math.max(RANGE[1] + 2, ...muscles.map(({ perWeek }) => Math.ceil(perWeek ?? 0)));
+  const scale = Math.max(SET_RANGE[1] + 2, ...muscles.map(({ perWeek }) => Math.ceil(perWeek ?? 0)));
   const assigned = exercises.filter((name) => !unassigned.some(({ exercise }) => exercise === name));
   const weeks = muscles.find(({ muscle }) => muscle === selected)?.weeks ?? [];
 
@@ -57,31 +57,50 @@ export function MuscleSection({
         Hilfsmuskeln als halben Satz mitzählen
       </label>
       {averagedWeeks > 0 ? (
-        <>
-          <p className="flex items-center gap-3 text-sm">
-            <span aria-hidden="true" className="h-5 w-8 shrink-0 bg-chalk" />
-            Orientierungsbereich: {RANGE[0]} bis {RANGE[1]} Sätze pro Woche
-          </p>
-          <table className="mt-5 block w-full max-w-3xl">
-            <caption className="sr-only">Sätze pro Muskel und Woche, Schnitt der letzten vollen Wochen</caption>
-            <tbody className="block">
-              {muscles.map(({ muscle, perWeek }) => (
-                <tr key={muscle} className="grid grid-cols-[1fr_auto] items-center gap-x-4 pb-3 sm:grid-cols-[8rem_1fr_4rem] sm:pb-1.5">
-                  <th scope="row" className="text-left font-normal">
-                    {MUSCLES[muscle]}
+        <div className="mt-8 grid gap-12 lg:grid-cols-[21rem_minmax(0,1fr)]">
+          <BodyMap muscles={muscles} selected={selected} onSelect={setSelected} />
+          <div>
+            <p className="flex items-center gap-3 text-sm">
+              <span aria-hidden="true" className="h-5 w-8 shrink-0 bg-chalk" />
+              Orientierungsbereich: {SET_RANGE[0]} bis {SET_RANGE[1]} Sätze pro Woche
+            </p>
+            <table className="mt-5 block w-full">
+              <caption className="sr-only">Sätze pro Muskel und Woche, Schnitt der letzten vollen Wochen</caption>
+              <thead className="block">
+                <tr className={`${ROW} pb-2 text-sm text-steel`}>
+                  <th scope="col" className="text-left font-normal">
+                    Muskel
                   </th>
-                  <td className="text-right text-xl font-bold sm:order-3">{formatNumber(perWeek ?? 0)}</td>
-                  <td className="col-span-2 sm:col-span-1">
-                    <PlateRow sets={perWeek ?? 0} scale={scale} range={RANGE} />
-                  </td>
+                  <td className="hidden sm:block" />
+                  {['Sätze', 'Tage', 'Anteil'].map((column) => (
+                    <th key={column} scope="col" className="text-right font-normal">
+                      {column}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-3 text-sm text-steel">
-            {averagedWeeks === 1 ? 'Werte der letzten vollen Woche.' : `Schnitt der letzten ${formatNumber(averagedWeeks)} vollen Wochen.`}
-          </p>
-        </>
+              </thead>
+              <tbody className="block">
+                {muscles.map(({ muscle, perWeek, daysPerWeek, share }) => (
+                  <tr key={muscle} className={`${ROW} pb-3 sm:pb-1.5`}>
+                    <th scope="row" className="text-left font-normal">
+                      {MUSCLES[muscle]}
+                    </th>
+                    <td className="text-right text-xl font-bold sm:order-1">{formatNumber(perWeek ?? 0)}</td>
+                    <td className="text-right sm:order-1">{formatNumber(daysPerWeek ?? 0)}</td>
+                    <td className="text-right sm:order-1">{formatNumber((share ?? 0) * 100, 0)} %</td>
+                    <td className="col-span-4 sm:col-span-1">
+                      <PlateRow sets={perWeek ?? 0} scale={scale} range={SET_RANGE} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-sm text-steel">
+              {averagedWeeks === 1 ? 'Werte der letzten vollen Woche.' : `Schnitt der letzten ${formatNumber(averagedWeeks)} vollen Wochen.`} Tage: an so vielen
+              Tagen pro Woche bekam der Muskel mindestens einen Satz. Anteil: so viel von allen gezählten Sätzen ging an ihn.
+            </p>
+          </div>
+        </div>
       ) : (
         <p>Für einen Wochenschnitt fehlt noch eine abgeschlossene Trainingswoche.</p>
       )}
@@ -136,6 +155,13 @@ export function MuscleSection({
           ,{' '}
           <a className="underline underline-offset-4" href="https://doi.org/10.1080/02640414.2016.1210197" rel="noreferrer">
             Schoenfeld 2017
+          </a>
+          ).
+        </p>
+        <p>
+          Auf wie viele Tage du deine Sätze verteilst, ist für den Muskelaufbau kaum wichtig, solange die Satzzahl gleich bleibt (
+          <a className="underline underline-offset-4" href="https://doi.org/10.1080/02640414.2018.1555906" rel="noreferrer">
+            Schoenfeld 2019
           </a>
           ).
         </p>

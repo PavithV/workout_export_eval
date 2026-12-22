@@ -65,6 +65,27 @@ test('Sätze pro Muskel zählen Hilfsmuskeln halb und nennen unbekannte Übungen
   await expect(page.getByRole('list', { name: 'Nicht zugeordnete Übungen' })).toContainText('Garagen-Rudern, 14 Sätze');
 });
 
+test('Tabelle zeigt je Muskel auch Trainingstage und Anteil', async ({ page }) => {
+  const table = page.getByRole('table', { name: 'Sätze pro Muskel und Woche' });
+  // Je Woche ein Training mit Brust 3 + Trizeps 3,5 + Schultern 1,5 + Rumpf 1 = 9 Sätzen: 3,5 / 9 = 38,9 %, 3 / 9 = 33,3 %
+  await expect(table.getByRole('row', { name: 'Trizeps' }).getByRole('cell')).toHaveText(['3,5', '1', '39 %', '']);
+  await expect(table.getByRole('row', { name: 'Brust' }).getByRole('cell')).toHaveText(['3', '1', '33 %', '']);
+  await expect(table.getByRole('row', { name: 'Waden' }).getByRole('cell')).toHaveText(['0', '0', '0 %', '']);
+});
+
+test('Tippen auf einen Muskel am Körper zeigt seine Werte und seinen Verlauf', async ({ page }) => {
+  const body = page.getByRole('figure').filter({ hasText: 'Sätze pro Woche am Körper' });
+  await expect(body).toContainText('Trizeps: 3,5 Sätze pro Woche an 1 Tag, 39 % aller Sätze');
+
+  await body.locator('[data-muscle=chest] path').first().click();
+  await expect(body).toContainText('Brust: 3 Sätze pro Woche an 1 Tag, 33 % aller Sätze');
+  await expect(page.getByRole('combobox', { name: 'Verlauf für' })).toHaveValue('chest');
+
+  // Umgekehrt folgt der Körper der Auswahl, so geht es auch per Tastatur.
+  await page.getByRole('combobox', { name: 'Verlauf für' }).selectOption('Waden');
+  await expect(body).toContainText('Waden: kein Satz in diesem Zeitraum');
+});
+
 test('Hilfsmuskeln lassen sich aus der Zählung nehmen und wieder dazunehmen', async ({ page }) => {
   const table = page.getByRole('table', { name: 'Sätze pro Muskel und Woche' });
   const sets = (muscle: string) => table.getByRole('row', { name: muscle }).getByRole('cell').first();

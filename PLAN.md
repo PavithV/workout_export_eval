@@ -1,6 +1,6 @@
 # Plan: Workout-Export-Auswertung
 
-Stand: 22.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 13 umgesetzt.
+Stand: 22.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 14 umgesetzt.
 
 WebApp, in die man den CSV-Export einer Workout-App lädt und Trainingsanalysen bekommt. Alles läuft im Browser: kein Backend, kein Login, keine Daten verlassen das Gerät.
 
@@ -33,9 +33,9 @@ Zu E1: Die gefundenen Quellen klären die Zählweise nicht. Die Regel wird desha
 | Sätze pro Muskelgruppe und Woche | Hevy: Hilfe-Center sagt Pro, Feature-Seite sagt free [S]; JEFIT free [T]; Alpha Progression Pro [D]; Liftosaur Premium [T]; Fitbod bezahlt [T] | M, MAP | hoch: am besten belegte Stellgröße für Muskelaufbau | Pelland 2026, Schoenfeld 2017, Baz-Valle 2022 | **MVP 4** |
 | Verteilung der Wdh.-Bereiche | LiftShift, strong-statistics (Web-Tools, free) [D] | S | mittel: gut erklärbar | Lopez 2021, Schoenfeld 2017 (Last) | **MVP 5** |
 | Volumenlast (kg × Wdh.) über Zeit | Hevy [S]; Strong [D]; Alpha Progression Pro [D] | S | mittel: nur innerhalb einer Übung vergleichbar | beschreibend | in MVP 2 je Übung |
-| Frequenz pro Muskel | nirgends als eigenes Feature belegt [?] | S nach MAP | niedrig bis mittel | Schoenfeld 2019, Pelland 2026 | später |
-| Muskelverteilung als Chart | Hevy: 3 Monate free, länger Pro [S]; Boostcamp Pro [D] | S nach MAP | mittel: zeigt Lücken | beschreibend | später |
-| Körper-Heatmap | Hevy [S]; Boostcamp Pro [D]; JEFIT, Stufe unklar [D] | M, MAP + SVG | mittel: gleiche Information wie MVP 4 | keine | später |
+| Frequenz pro Muskel | nirgends als eigenes Feature belegt [?] | S nach MAP | niedrig bis mittel | Schoenfeld 2019, Pelland 2026 | in MVP 4 |
+| Muskelverteilung als Chart | Hevy: 3 Monate free, länger Pro [S]; Boostcamp Pro [D] | S nach MAP | mittel: zeigt Lücken | beschreibend | in MVP 4 |
+| Körper-Heatmap | Hevy [S]; Boostcamp Pro [D]; JEFIT, Stufe unklar [D] | M, MAP + SVG | mittel: gleiche Information wie MVP 4 | keine | in MVP 4 |
 | RPE/RIR-Auswertung | Erfassung: Alpha Progression Pro [S], Boostcamp free [D]; Auswertung nirgends belegt | S | mittel, nur wenn RPE erfasst wird | Robinson 2024, Halperin 2022 | später |
 | Plateau-Hinweis | LiftShift [S] | M: Heuristik, viele Fehlalarme | mittel bis hoch | keine validierte Regel gefunden | später |
 | Monats-/Jahresbericht | Hevy [S]; Alpha Progression [D] | S–M | mittel | beschreibend | später |
@@ -88,6 +88,11 @@ Nicht zugeordnete Übungen erscheinen sichtbar mit ihrer Satzzahl und lassen sic
 Per Häkchen lassen sich Hilfsmuskeln ganz aus der Zählung nehmen, dann zählt nur der Zielmuskel. Voreingestellt ist die Zählung mit 0,5, weil sie belegt ist. Die Wahl gilt für Schnitt und Wochenverlauf und wird nicht gespeichert (E3).
 Eine eigene Zuordnung nennt genau einen Muskel oder „Keinen davon“ und ersetzt Ziel- und Hilfsmuskeln des Katalogs. Sie lässt sich zurücknehmen.
 
+**Frequenz, Verteilung und Körperansicht (Schritt 14)** nutzen denselben Zeitraum und dieselbe Zählung, auch das Häkchen für Hilfsmuskeln gilt für alle drei.
+- *Tage:* Kalendertage pro Woche mit mindestens einem gezählten Satz für den Muskel. Zwei Einheiten am selben Tag sind ein Tag. Dazu steht in der App, dass die Frequenz bei gleicher Satzzahl für den Muskelaufbau kaum wichtig ist (Schoenfeld 2019).
+- *Anteil:* Sätze des Muskels geteilt durch die Sätze aller zehn Muskeln. Ohne Sollwert, weil sich keiner ableiten lässt (Abschnitt 1, Push/Pull). Nicht zugeordnete Übungen fehlen darin.
+- *Körperansicht:* fünf feste Stufen: keine, unter 6, 6 bis unter 12, 12 bis 20, über 20 Sätze pro Woche. Feste Stufen statt „relativ zum stärksten Muskel“, damit eine Farbe immer dasselbe bedeutet. Eine Farbe von hell nach dunkel, keine Ampel. Die Grenze 6 ist nur die Hälfte von 12, keine Aussage aus einer Studie.
+
 ### MVP 5: Wiederholungsbereiche
 Anteil der Arbeitssätze mit 1–8, 9–15 und über 15 Wdh., gesamt und je Übung.
 **Warum:** wenig Aufwand, gut belegt und leicht zu erklären.
@@ -98,10 +103,9 @@ Anteil der Arbeitssätze mit 1–8, 9–15 und über 15 Wdh., gesamt und je Übu
 1. Strong-Parser (vorher eine echte Datei besorgen, siehe Abschnitt 4)
 2. RPE-Auswertung, sofern erfasst
 3. Plateau-Hinweis, klar als eigene Heuristik beschriftet
-4. Muskelfrequenz, Muskelverteilung und Heatmap
-5. Monats- und Jahresbericht
-6. Cardio-Auswertung
-7. Körpermaße, Kraftstandards, Progressionsvorschläge
+4. Monats- und Jahresbericht
+5. Cardio-Auswertung
+6. Körpermaße, Kraftstandards, Progressionsvorschläge
 
 **Bewusst nicht:** ACWR, Erholung in %, Asymmetrie-Warnung, Push/Pull-Sollwert, Deload-Empfehlung. Dafür fehlen Daten oder Evidenz.
 
@@ -236,6 +240,7 @@ Auch Hevy veröffentlicht keine Spezifikation. Grundlage sind die Struktur des B
 - Das Dateifeld bleibt dauerhaft im Dokument. Wird es bei offenem Dateidialog ersetzt, geht die Auswahl verloren.
 - Die Tabellen unter den Charts erzeugen ihre Zeilen erst beim Aufklappen. Bei 100.000 Sätzen sinkt die Zahl der Elemente so von rund 49.000 auf 7.700.
 - Nach dem Laden springt der Fokus auf die Überschrift des Ergebnisses, weil der Upload-Knopf der Startseite dann weg ist.
+- Die Körperfigur ist selbst gezeichnet (`bodyShapes.ts`), es wurde nichts aus anderen Apps oder Bibliotheken übernommen. Unterarme, Adduktoren und Schienbein bleiben ungefärbt, weil sie zu keiner der zehn Gruppen gehören. Tippen auf einen Muskel ist eine Abkürzung für die Auswahl „Verlauf für“, die auch per Tastatur geht.
 
 ### Muskel-Katalog
 
@@ -358,6 +363,7 @@ Jeder Schritt ist ein eigener Branch und PR, liefert etwas Sichtbares und ist er
 | 11 | `feat/secondary-muscle-toggle` | Hilfsmuskeln wahlweise nicht mitzählen (Wunsch nach der Freigabe), README mit Screenshot | Zähltest ohne Hilfsmuskeln, UI-Test für das Häkchen | erledigt |
 | 12 | `docs/hosting` | App öffentlich auf Vercel (Wunsch nach der Freigabe), Link im README | Upload auf der Live-Seite zeigt alle fünf Analysen und löst keine Anfrage aus | erledigt |
 | 13 | `fix/muscle-catalog-check` | Muskel-Katalog mit `free-exercise-db` abgeglichen, vier Fehler korrigiert | Katalogtests für jede Korrektur | erledigt |
+| 14 | `feat/muscle-map` | Trainingstage und Anteil je Muskel, Körperansicht mit eingefärbten Muskeln | Tests für Tage, Anteil und Farbstufen, UI-Tests für Tabelle und Antippen | erledigt |
 
 Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 
@@ -389,6 +395,6 @@ Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 | Kurzhanteln: Gewicht je Hantel oder gesamt ist nicht erkennbar | Volumen nur innerhalb einer Übung vergleichen |
 | Große Dateien sind nicht auf einem echten Smartphone gemessen | nachholen; reagiert die Seite dort zu lange nicht, kommt ein Web Worker |
 | npm meldet ESLint 9 als nicht mehr unterstützt | auf 10 wechseln, sobald die Plugins aus `eslint-config-next` es erlauben (Abschnitt 4) |
-| Browser-Tests: Nach einer Pause startet WebKit lokal so langsam, dass zwei der ersten Tests das 5-Sekunden-Limit reißen (zweimal passiert, der zweite Lauf war jeweils grün) | Limit für Erwartungen in `playwright.config.ts` erhöhen |
+| Browser-Tests: WebKit ist lokal zeitweise so langsam, dass je Lauf zwei Tests das 5-Sekunden-Limit reißen, meist die ersten nach einer Pause, einmal neben dem Test mit 100.000 Sätzen (dreimal passiert, der zweite Lauf war jeweils grün) | Limit für Erwartungen in `playwright.config.ts` erhöhen |
 | Vercel veröffentlicht `main` auch bei roter CI | nur mergen, wenn die CI grün ist |
 | Vercel baut mit Node 26, die CI mit Node 24 | der Build läuft mit beiden; bei Abweichungen die Version angleichen |
