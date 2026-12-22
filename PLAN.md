@@ -1,6 +1,6 @@
 # Plan: Workout-Export-Auswertung
 
-Stand: 22.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 12 umgesetzt.
+Stand: 22.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 13 umgesetzt.
 
 WebApp, in die man den CSV-Export einer Workout-App lädt und Trainingsanalysen bekommt. Alles läuft im Browser: kein Backend, kein Login, keine Daten verlassen das Gerät.
 
@@ -126,6 +126,9 @@ Quelle: PubMed. Gelesen wurden nur die Abstracts, keine Volltexte. Die mit ✓ m
 | Coleman et al. 2024, PeerJ, [DOI](https://doi.org/10.7717/peerj.16777) | Eine Woche Pause: Muskelaufbau gleich, Kraftzuwachs geringer | 39 Personen; Pause statt reduziertem Training |
 | Singer et al. 2024, Front Sports Act Living, [DOI](https://doi.org/10.3389/fspor.2024.1429789) | Kleiner Vorteil für Pausen über 60 s | 9 Studien, große Unsicherheit |
 | Parkinson et al. 2021, J Sports Sci Med, [DOI](https://doi.org/10.52082/jssm.2021.594) | Übliche 10–15-%-Schwelle für Asymmetrie oft nicht belegt | Übersichtsarbeit |
+| Kubo et al. 2019, Eur J Appl Physiol, [DOI](https://doi.org/10.1007/s00421-019-04181-y) | 10 Wochen Kniebeugen: Quadrizeps, Gesäß und Adduktoren wuchsen, Beinbeuger nicht | 17 Männer |
+| Di Fonza et al. 2026, J Funct Morphol Kinesiol, [DOI](https://doi.org/10.3390/jfmk11030315) | Pullover aktivieren eher die Brust als den Latissimus | Übersichtsarbeit, nur Muskelaktivität (EMG) |
+| Youdas et al. 2010, J Strength Cond Res, [DOI](https://doi.org/10.1519/JSC.0b013e3181cc23b0) | Enge Liegestütze aktivieren bevorzugt den Trizeps | 20 Personen, nur EMG |
 | Impellizzeri et al. 2020, Int J Sports Physiol Perform, [DOI](https://doi.org/10.1123/ijspp.2019-0864) | Keine Evidenz für ACWR zur Steuerung oder Verletzungsvermeidung | Konzeptkritik |
 
 ## 4. Architektur, Datenmodell und Parser
@@ -236,11 +239,22 @@ Auch Hevy veröffentlicht keine Spezifikation. Grundlage sind die Struktur des B
 
 ### Muskel-Katalog
 
-- Selbst gepflegte Liste mit 35 Einträgen und rund 200 Namen (Englisch und Deutsch), je Eintrag Ziel- und Hilfsmuskeln und Lastart. Unbekannte Übungen gelten als `external`.
+- Selbst gepflegte Liste mit 42 Einträgen und rund 310 Namen (Englisch und Deutsch), je Eintrag Ziel- und Hilfsmuskeln und Lastart. Unbekannte Übungen gelten als `external`.
 - Gesucht wird erst der volle Name, dann der ohne Gerät in Klammern. Das Gerät kann die Lastart ändern: „(Assisted)“ wird `assisted`, ein Crunch an Maschine oder Kabel wird `external`.
 - Die App exportiert Übungsnamen übersetzt, die Hevy-Website englisch. Darum beide Sprachen.
 - Eigene Zuordnungen gehen vor und liegen im `localStorage`. Ist der gesperrt oder defekt, funktioniert die App ohne Speicherung weiter.
-- Zur Gegenkontrolle ist `free-exercise-db` (Unlicense) vorgesehen, das steht noch aus (Abschnitt 9). Aus Projekten mit unklarer Lizenz wird nichts kopiert.
+- Gegengeprüft mit [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, 897 Übungen, Stand 22.12.2026). Verglichen wurden die englischen Namen, die deutschen stehen im selben Eintrag. Für einen Teil der Hevy-Namen gibt es dort keine Entsprechung. Übernommen wurden keine Daten.
+- Korrigiert wurde, was anatomisch falsch war, im Katalog selbst widersprüchlich oder zusätzlich durch eine Studie gestützt:
+
+| Übung | vorher | jetzt | Grund |
+|---|---|---|---|
+| Adduktoren | Gesäß | kein Muskel | gehören zu keiner der zehn Gruppen; Abduktoren bleiben beim Gesäß |
+| Enge Liegestütze, Diamond Push Up | Brust | Trizeps, Hilfsmuskeln Brust und Schultern | wie enges Bankdrücken; Youdas 2010 |
+| Glute Bridge, Kickbacks | nur Gesäß | dazu Beinbeuger als Hilfsmuskel | wie Hip Thrust |
+| Pullover mit freiem Gewicht | Rücken | Brust, Hilfsmuskeln Rücken und Trizeps | Di Fonza 2026; an Maschine und Kabel bleibt es der Rücken |
+
+- Bewusst nicht übernommen: Beinbeuger und Waden als Hilfsmuskeln bei Kniebeuge, Beinpresse und Ausfallschritt (Kubo 2019 fand bei Kniebeugen kein Wachstum der Beinbeuger, Waden wurden dort nicht gemessen), Schultern beim Latzug, Rücken als Ziel beim aufrechten Rudern, Beinbeuger als Ziel beim Sumo-Kreuzheben. Das bleibt Ermessenssache und lässt sich in der App ändern.
+- Aus Projekten mit unklarer Lizenz wird nichts kopiert.
 
 ## 5. Edge Cases beim Import
 
@@ -343,6 +357,7 @@ Jeder Schritt ist ein eigener Branch und PR, liefert etwas Sichtbares und ist er
 | 10 | `feat/release-hardening` | Große Dateien, Datenschutz, Tastatur und Mobile, README | Flows 7, 8, 9 | erledigt |
 | 11 | `feat/secondary-muscle-toggle` | Hilfsmuskeln wahlweise nicht mitzählen (Wunsch nach der Freigabe), README mit Screenshot | Zähltest ohne Hilfsmuskeln, UI-Test für das Häkchen | erledigt |
 | 12 | `docs/hosting` | App öffentlich auf Vercel (Wunsch nach der Freigabe), Link im README | Upload auf der Live-Seite zeigt alle fünf Analysen und löst keine Anfrage aus | erledigt |
+| 13 | `fix/muscle-catalog-check` | Muskel-Katalog mit `free-exercise-db` abgeglichen, vier Fehler korrigiert | Katalogtests für jede Korrektur | erledigt |
 
 Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 
@@ -352,7 +367,7 @@ Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 |---|---|---|
 | alle | ein gemeinsamer PR statt einem je Schritt | die Branches bauen aufeinander auf, `feat/release-hardening` enthält alle Schritte |
 | 5 und 7 | die Muskeln kamen schon in Schritt 5 in den Katalog | Namen, Lastart und Muskeln stehen in derselben Liste |
-| 7 | keine Gegenkontrolle mit `free-exercise-db` | nicht erledigt, siehe Abschnitt 9 |
+| 7 | keine Gegenkontrolle mit `free-exercise-db` | in Schritt 13 nachgeholt |
 | 10 | Test für die Zahlenformatierung im Commit nach dem Fix statt im selben | er gehört zum Test für große Dateien, der danach committet wurde |
 
 ### Regeln für die Umsetzung
@@ -368,12 +383,12 @@ Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 | Punkt | Umgang |
 |---|---|
 | Muskel-Zuordnung ist teils Ermessenssache | Zuordnung je Übung anzeigen und änderbar machen |
-| Muskel-Katalog ist nicht gegen eine zweite Quelle geprüft | mit `free-exercise-db` abgleichen |
 | Von den deutschen Übungsnamen sind nur „Bankdrücken (Langhantel)“ und „Klimmzug“ belegt | was der Katalog nicht kennt, landet sichtbar bei „nicht zugeordnet“ |
 | Hevy kann das Format jederzeit ändern | Lesen nach Spaltennamen, klare Meldung statt falscher Zahlen |
 | Der Beispiel-Export enthält nur normale Sätze mit Gewicht und Wdh. | alle anderen Fälle sind nur über synthetische Fixtures und die Importer-Quellen abgesichert |
 | Kurzhanteln: Gewicht je Hantel oder gesamt ist nicht erkennbar | Volumen nur innerhalb einer Übung vergleichen |
 | Große Dateien sind nicht auf einem echten Smartphone gemessen | nachholen; reagiert die Seite dort zu lange nicht, kommt ein Web Worker |
 | npm meldet ESLint 9 als nicht mehr unterstützt | auf 10 wechseln, sobald die Plugins aus `eslint-config-next` es erlauben (Abschnitt 4) |
+| Browser-Tests: Nach einer Pause startet WebKit lokal so langsam, dass zwei der ersten Tests das 5-Sekunden-Limit reißen (zweimal passiert, der zweite Lauf war jeweils grün) | Limit für Erwartungen in `playwright.config.ts` erhöhen |
 | Vercel veröffentlicht `main` auch bei roter CI | nur mergen, wenn die CI grün ist |
 | Vercel baut mit Node 26, die CI mit Node 24 | der Build läuft mit beiden; bei Abweichungen die Version angleichen |
