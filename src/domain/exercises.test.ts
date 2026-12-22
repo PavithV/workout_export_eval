@@ -11,8 +11,24 @@ test('kein Muskel ist zugleich Ziel- und Hilfsmuskel', () => {
   expect(overlaps).toEqual([]);
 });
 
-test('nur der Cardio-Eintrag hat keinen Zielmuskel', () => {
-  expect(CATALOG.filter(([, , primary]) => primary.length === 0).map(([names]) => names[0])).toEqual(['Running']);
+test('nur Adduktoren und Cardio haben keinen Zielmuskel', () => {
+  expect(CATALOG.filter(([, , primary]) => primary.length === 0).map(([names]) => names[0])).toEqual(['Hip Adduction', 'Running']);
+});
+
+// Fehler aus dem Abgleich mit free-exercise-db (PLAN.md, Abschnitt 4)
+test.each([
+  ['Hip Adduction (Machine)', [], []],
+  ['Adduktoren (Maschine)', [], []],
+  ['Hip Abduction (Machine)', ['glutes'], []],
+  ['Diamond Push Up', ['triceps'], ['chest', 'shoulders']],
+  ['Push Up - Close Grip', ['triceps'], ['chest', 'shoulders']],
+  ['Push Up', ['chest'], ['triceps', 'shoulders']],
+  ['Glute Bridge', ['glutes'], ['hamstrings']],
+  ['Pullover (Dumbbell)', ['chest'], ['back', 'triceps']],
+  ['Pullover (Machine)', ['back'], ['chest', 'triceps']],
+  ['Standing Cable Glute Kickbacks', ['glutes'], ['hamstrings']],
+])('%s trainiert %j, hilft mit %j', (name, primary, secondary) => {
+  expect(describeExercise(name).muscles).toEqual({ primary, secondary });
 });
 
 test.each([

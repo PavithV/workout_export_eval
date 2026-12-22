@@ -40,9 +40,11 @@ export const CATALOG: Entry[] = [
   [['Decline Bench Press', 'Decline Chest Press', 'Negativ-Bankdrücken', 'Negatives Bankdrücken'], 'external', ['chest'], ['triceps', 'shoulders']],
   [['Bench Press - Close Grip', 'Enges Bankdrücken', 'Bankdrücken - Enger Griff'], 'external', ['triceps'], ['chest', 'shoulders']],
   [['Chest Fly', 'Incline Chest Fly', 'Decline Chest Fly', 'Butterfly', 'Cable Fly Crossovers', 'Low Cable Fly Crossovers', 'Seated Chest Flys', 'Fliegende', 'Brust-Fly', 'Kabelzug-Crossover'], 'external', ['chest'], ['shoulders']],
-  [['Push Up', 'Incline Push Ups', 'Decline Push Up', 'Push Up - Close Grip', 'Diamond Push Up', 'Liegestütz', 'Liegestütze'], 'bodyweight', ['chest'], ['triceps', 'shoulders']],
+  [['Push Up', 'Incline Push Ups', 'Decline Push Up', 'Liegestütz', 'Liegestütze'], 'bodyweight', ['chest'], ['triceps', 'shoulders']],
   [['Chest Dip', 'Brust-Dip'], 'bodyweight', ['chest'], ['triceps', 'shoulders']],
-  [['Pullover', 'Überzüge'], 'external', ['back'], ['chest', 'triceps']],
+  [['Pullover', 'Überzüge'], 'external', ['chest'], ['back', 'triceps']],
+  // An Maschine und Kabel ziehen die Arme gegen den Widerstand nach unten, wie beim Latziehen
+  [['Pullover (Machine)', 'Pullover (Cable)', 'Überzüge (Maschine)', 'Überzüge (Kabelzug)'], 'external', ['back'], ['chest', 'triceps']],
 
   // Rücken
   [['Lat Pulldown', 'Latzug', 'Latziehen', 'Reverse Grip Lat Pulldown', 'Lat Pulldown - Close Grip', 'Single Arm Lat Pulldown', 'Iso-Lateral High Row'], 'external', ['back'], ['biceps']],
@@ -74,7 +76,7 @@ export const CATALOG: Entry[] = [
     'external', ['triceps'], [],
   ],
   [['JM Press', 'Seated Dip Machine', 'Dip-Maschine sitzend'], 'external', ['triceps'], ['chest', 'shoulders']],
-  [['Triceps Dip', 'Bench Dip', 'Ring Dips', 'Trizeps-Dip', 'Dips'], 'bodyweight', ['triceps'], ['chest', 'shoulders']],
+  [['Triceps Dip', 'Bench Dip', 'Ring Dips', 'Trizeps-Dip', 'Dips', 'Push Up - Close Grip', 'Diamond Push Up'], 'bodyweight', ['triceps'], ['chest', 'shoulders']],
 
   // Rumpf
   [
@@ -93,8 +95,10 @@ export const CATALOG: Entry[] = [
   [['Nordic Hamstrings Curls', 'Glute Ham Raise', 'Nordic Curl'], 'bodyweight', ['hamstrings'], ['glutes']],
   [['Romanian Deadlift', 'Single Leg Romanian Deadlift', 'Straight Leg Deadlift', 'Good Morning', 'Rumänisches Kreuzheben', 'Kreuzheben mit gestreckten Beinen'], 'external', ['hamstrings', 'glutes'], ['back']],
   [['Sumo Deadlift', 'Sumo-Kreuzheben'], 'external', ['glutes'], ['quads', 'hamstrings', 'back']],
-  [['Hip Thrust', 'Cable Pull Through', 'Kettlebell Swing', 'Hüftstoß'], 'external', ['glutes'], ['hamstrings']],
-  [['Glute Bridge', 'Single Leg Glute Bridge', 'Glute Kickback', 'Glute Kickback on Floor', 'Rear Kick', 'Standing Cable Glute Kickbacks', 'Hip Abduction', 'Hip Adduction', 'Beckenheben', 'Hüftabduktion', 'Hüftadduktion', 'Abduktoren', 'Adduktoren'], 'external', ['glutes'], []],
+  [['Hip Thrust', 'Cable Pull Through', 'Kettlebell Swing', 'Glute Bridge', 'Single Leg Glute Bridge', 'Glute Kickback', 'Glute Kickback on Floor', 'Rear Kick', 'Standing Cable Glute Kickbacks', 'Hüftstoß', 'Beckenheben'], 'external', ['glutes'], ['hamstrings']],
+  [['Hip Abduction', 'Hüftabduktion', 'Abduktoren'], 'external', ['glutes'], []],
+  // Adduktoren gehören zu keiner der zehn Gruppen
+  [['Hip Adduction', 'Hüftadduktion', 'Adduktoren'], 'external', [], []],
   [['Standing Calf Raise', 'Seated Calf Raise', 'Calf Press', 'Calf Extension', 'Single Leg Standing Calf Raise', 'Single Leg Calf Raise', 'Wadenheben', 'Wadenheben stehend', 'Wadenheben sitzend', 'Stehendes Wadenheben', 'Sitzendes Wadenheben'], 'external', ['calves'], []],
 
   // Cardio trainiert hier bewusst keinen Muskel
