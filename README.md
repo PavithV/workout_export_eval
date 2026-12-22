@@ -32,6 +32,7 @@ Kein Backend, kein Login, keine Daten verlassen das Gerät.
 | 📈 | **Kraftverlauf** | Geschätztes 1RM und Volumen je Übung |
 | 🏆 | **Rekorde** | Bestwerte je Übung und die neuesten Verbesserungen |
 | 🔢 | **Wiederholungsbereiche** | Anteil der Sätze mit 1 bis 8, 9 bis 15 und über 15 Wiederholungen |
+| 🗓️ | **Rückblick** | Ein Monat oder Jahr nach Wahl: Einheiten, Sätze, Dauer und Rekorde gegenüber dem Zeitraum davor, Trainingstage, größte Steigerungen, meisttrainierte Muskeln und Übungen |
 
 Gelesen werden Exporte der Hevy-App und der Hevy-Website auf Deutsch und Englisch, in kg oder lbs. Defekte Zeilen werden übersprungen und mit Zeilennummer und Grund angezeigt.
 

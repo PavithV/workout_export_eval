@@ -38,7 +38,7 @@ Zu E1: Die gefundenen Quellen klären die Zählweise nicht. Die Regel wird desha
 | Körper-Heatmap | Hevy [S]; Boostcamp Pro [D]; JEFIT, Stufe unklar [D] | M, MAP + SVG | mittel: gleiche Information wie MVP 4 | keine | in MVP 4 |
 | RPE/RIR-Auswertung | Erfassung: Alpha Progression Pro [S], Boostcamp free [D]; Auswertung nirgends belegt | S | mittel, nur wenn RPE erfasst wird | Robinson 2024, Halperin 2022 | später |
 | Plateau-Hinweis | LiftShift [S] | M: Heuristik, viele Fehlalarme | mittel bis hoch | keine validierte Regel gefunden | später |
-| Monats-/Jahresbericht | Hevy [S]; Alpha Progression [D] | S–M | mittel | beschreibend | später |
+| Monats-/Jahresbericht | Hevy [S]; Alpha Progression [D] | S–M | mittel | beschreibend | umgesetzt in Schritt 15 |
 | Cardio (Distanz, Dauer, Pace) | Hevy (Erfassung) [S] | S | niedrig bis mittel | keine | später |
 | Körpermaße | Hevy, teils Pro [S]; Strong PRO [D]; Alpha Progression, Charts Pro [D] | M: eigene CSV-Datei | niedrig | keine | später |
 | Kraftstandards / Strength Score | Boostcamp, Details Pro [D]; Strength Level free [S]; Symmetric Strength [D]; JEFIT Elite [T] | L: Körpergewicht, Geschlecht, Alter fehlen im CSV | mittel | Daten der Anbieter, keine Studie | später |
@@ -99,13 +99,20 @@ Anteil der Arbeitssätze mit 1–8, 9–15 und über 15 Wdh., gesamt und je Übu
 **Aussage in der App:** Muskelaufbau gelingt in allen drei Bereichen ähnlich gut, Maximalkraft eher mit schwerer Last.
 **Einschränkung:** Die Studien teilen nach Wiederholungs*maximum* ein und ließen bis zum Versagen trainieren. Der Export verrät nicht, wie nah ein Satz daran war.
 
+### Monats- und Jahresbericht (Schritt 15)
+Abschnitt „Rückblick“: ein Kalendermonat oder Kalenderjahr nach Wahl, mit Einheiten, Arbeitssätzen, Median der Dauer und Zahl neuer Rekorde. Beim Monat steht daneben ein Kalender mit den Trainingstagen, beim Jahr die Einheiten je Monat. Dazu höchstens fünf größte Steigerungen, Muskeln und Übungen.
+- *Laufender Zeitraum:* Wie bei den Wochen gilt der Zeitraum des letzten Trainings als laufend, außer es war an seinem letzten Tag. Vorausgewählt ist der letzte volle Monat.
+- *Vergleich mit dem Zeitraum davor* nur, wenn der gewählte nicht mehr läuft und die Datei den davor ab seinem ersten Tag abdeckt. Sonst stünde ein angebrochener neben einem vollen Zeitraum. In der App steht dann der Grund. Monate sind bis zu drei Tage verschieden lang, das wird nicht umgerechnet.
+- *Rekorde* wie in MVP 3, nur Gewicht und Wdh. Mehrere Rekorde einer Übung werden zu einer Steigerung vom Stand vor dem ersten bis zum letzten. Sortiert wird nach Prozent, sonst stünden schwere Übungen immer oben. Kleine Gewichte stehen dadurch eher oben.
+- *Muskeln* zählen wie in MVP 4, auch das Häkchen für Hilfsmuskeln und eigene Zuordnungen gelten. Hier steht die Summe, kein Wochenschnitt, deshalb ohne Orientierungsbereich.
+- Einheiten je Monat beginnen beim ersten und enden beim letzten Training der Datei, Monate dazwischen ohne Training sind 0.
+
 ### Später, in dieser Reihenfolge
 1. Strong-Parser (vorher eine echte Datei besorgen, siehe Abschnitt 4)
 2. RPE-Auswertung, sofern erfasst
 3. Plateau-Hinweis, klar als eigene Heuristik beschriftet
-4. Monats- und Jahresbericht
-5. Cardio-Auswertung
-6. Körpermaße, Kraftstandards, Progressionsvorschläge
+4. Cardio-Auswertung
+5. Körpermaße, Kraftstandards, Progressionsvorschläge
 
 **Bewusst nicht:** ACWR, Erholung in %, Asymmetrie-Warnung, Push/Pull-Sollwert, Deload-Empfehlung. Dafür fehlen Daten oder Evidenz.
 
@@ -364,6 +371,7 @@ Jeder Schritt ist ein eigener Branch und PR, liefert etwas Sichtbares und ist er
 | 12 | `docs/hosting` | App öffentlich auf Vercel (Wunsch nach der Freigabe), Link im README | Upload auf der Live-Seite zeigt alle fünf Analysen und löst keine Anfrage aus | erledigt |
 | 13 | `fix/muscle-catalog-check` | Muskel-Katalog mit `free-exercise-db` abgeglichen, vier Fehler korrigiert | Katalogtests für jede Korrektur | erledigt |
 | 14 | `feat/muscle-map` | Trainingstage und Anteil je Muskel, Körperansicht mit eingefärbten Muskeln | Tests für Tage, Anteil und Farbstufen, UI-Tests für Tabelle und Antippen | erledigt |
+| 15 | `feat/period-report` | Monats- und Jahresbericht, höheres Zeitlimit für Browser-Tests | Tests für Summen, Vergleich, Steigerungen und Monatsgrenzen, UI-Tests für Monat, Jahr und Vergleich | erledigt |
 
 Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 
@@ -395,6 +403,6 @@ Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 | Kurzhanteln: Gewicht je Hantel oder gesamt ist nicht erkennbar | Volumen nur innerhalb einer Übung vergleichen |
 | Große Dateien sind nicht auf einem echten Smartphone gemessen | nachholen; reagiert die Seite dort zu lange nicht, kommt ein Web Worker |
 | npm meldet ESLint 9 als nicht mehr unterstützt | auf 10 wechseln, sobald die Plugins aus `eslint-config-next` es erlauben (Abschnitt 4) |
-| Browser-Tests: WebKit ist lokal zeitweise so langsam, dass je Lauf zwei Tests das 5-Sekunden-Limit reißen, meist die ersten nach einer Pause, einmal neben dem Test mit 100.000 Sätzen (dreimal passiert, der zweite Lauf war jeweils grün) | Limit für Erwartungen in `playwright.config.ts` erhöhen |
+| Browser-Tests: WebKit ist lokal zeitweise so langsam, dass Tests das übliche Limit von 5 Sekunden reißen | Limit für Erwartungen steht seit Schritt 15 bei 15 Sekunden; reicht das nicht, weniger Tests gleichzeitig laufen lassen |
 | Vercel veröffentlicht `main` auch bei roter CI | nur mergen, wenn die CI grün ist |
 | Vercel baut mit Node 26, die CI mit Node 24 | der Build läuft mit beiden; bei Abweichungen die Version angleichen |
