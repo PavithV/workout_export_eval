@@ -42,7 +42,7 @@ test('Auswertung läuft offline und ohne eine einzige Anfrage', async ({ page, c
   await upload(page, 'hevy-nine-weeks.csv');
   await page.getByRole('combobox', { name: 'Garagen-Rudern' }).selectOption({ label: 'Rücken' });
   await exerciseSelect(page).selectOption('Triceps Pushdown');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(6);
   expect(requests).toEqual([]);
 });
 
