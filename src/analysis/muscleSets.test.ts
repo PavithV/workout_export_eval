@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { describeExercise } from '@/domain/exercises';
 import type { Workout } from '@/domain/types';
-import { muscleSets } from './muscleSets';
+import { muscleSets, setLevel } from './muscleSets';
 import { repeat, workout } from './testing';
 
 const report = (workouts: Workout[]) => muscleSets(workouts, (name) => describeExercise(name).muscles);
@@ -35,6 +35,42 @@ test('Schnitt über vier Wochen mit 12, 10, 0 und 14 Sätzen: 36 / 4 = 9, die la
   expect(report(workouts).muscles[0]?.weeks.map((week) => week.value)).toEqual([12, 10, 0, 14, 50]);
 });
 
+test('Tage pro Woche: Montag und zweimal Donnerstag, dann nur Sonntag ergeben (2 + 1) / 2 = 1,5', () => {
+  const bench = { 'Bench Press (Barbell)': repeat(3, [80, 8]) };
+  const workouts = [workout('2026-01-05', bench), workout('2026-01-08', bench), workout('2026-01-08', bench), workout('2026-01-18', bench)];
+  const days = (countSecondary: boolean) =>
+    Object.fromEntries(
+      muscleSets(workouts, (name) => describeExercise(name).muscles, countSecondary).muscles.flatMap(({ muscle, daysPerWeek }) =>
+        daysPerWeek ? [[muscle, daysPerWeek]] : [],
+      ),
+    );
+  expect(days(true)).toEqual({ chest: 1.5, triceps: 1.5, shoulders: 1.5 });
+  expect(days(false)).toEqual({ chest: 1.5 });
+});
+
+test('Verteilung: 3, 3,5 und 1,5 von zusammen 8 Sätzen sind 37,5 %, 43,75 % und 18,75 %', () => {
+  const day = workout(SUNDAY, { 'Bench Press (Barbell)': repeat(3, [80, 8]), 'Triceps Pushdown': repeat(2, [30, 12]) });
+  const shares = report([day]).muscles.flatMap(({ muscle, share }) => (share ? [[muscle, share]] : []));
+  expect(Object.fromEntries(shares)).toEqual({ chest: 0.375, triceps: 0.4375, shoulders: 0.1875 });
+});
+
+test('ohne einen einzigen Muskelsatz ist jeder Anteil 0 statt NaN', () => {
+  expect(report([workout(SUNDAY, { 'Garagen-Rudern': [[50, 10]] })]).muscles.every(({ share }) => share === 0)).toBe(true);
+});
+
+test.each([
+  [0, 0],
+  [0.5, 1],
+  [5.9, 1],
+  [6, 2],
+  [11.9, 2],
+  [12, 3],
+  [20, 3],
+  [20.1, 4],
+])('%d Sätze pro Woche sind Farbstufe %d', (perWeek, level) => {
+  expect(setLevel(perWeek)).toBe(level);
+});
+
 test('Halteübungen zählen für den Rumpf, Cardio für keinen Muskel', () => {
   const day = workout(SUNDAY, { Plank: [[null, null]], 'Treadmill': [[null, null]] });
   for (const block of day.blocks) for (const set of block.sets) set.durationS = 60;
@@ -56,6 +92,6 @@ test('unbekannte Übungen werden mit ihrer Satzzahl genannt, meiste zuerst', () 
 test('ohne abgeschlossene Woche gibt es keinen Schnitt, aber den Wochenverlauf', () => {
   const { muscles, averagedWeeks } = report([workout('2026-01-05', { 'Leg Extension (Machine)': [[50, 10]] })]);
   expect(averagedWeeks).toBe(0);
-  expect(muscles.every((entry) => entry.perWeek === null)).toBe(true);
+  expect(muscles.every((entry) => entry.perWeek === null && entry.daysPerWeek === null && entry.share === null)).toBe(true);
   expect(muscles.find((entry) => entry.muscle === 'quads')?.weeks).toEqual([{ week: '2026-01-05', value: 1 }]);
 });
