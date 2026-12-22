@@ -5,6 +5,8 @@ const url = 'http://localhost:3100';
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // WebKit braucht lokal nach einer Pause bis zu 15 s für die ersten Seiten, die üblichen 5 s reichen dann nicht.
+  expect: { timeout: 15_000 },
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: url, trace: 'retain-on-failure', locale: 'de-DE' },
