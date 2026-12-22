@@ -1,6 +1,6 @@
 # Plan: Workout-Export-Auswertung
 
-Stand: 21.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 11 umgesetzt.
+Stand: 22.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 12 umgesetzt.
 
 WebApp, in die man den CSV-Export einer Workout-App lädt und Trainingsanalysen bekommt. Alles läuft im Browser: kein Backend, kein Login, keine Daten verlassen das Gerät.
 
@@ -142,6 +142,8 @@ Quelle: PubMed. Gelesen wurden nur die Abstracts, keine Volltexte. Die mit ✓ m
 | Recharts 3 | Balken und Linien | responsive Achsen und Tooltips ohne eigenen Chart-Code |
 
 Kein State-Framework, keine Datenbank, keine UI-Bibliothek. Die Schrift (Archivo) liegt als npm-Paket im Build, es wird nichts von fremden Servern geladen.
+
+**Hosting:** Vercel, unter [workoutexporteval.vercel.app](https://workoutexporteval.vercel.app). Das Projekt ist mit dem GitHub-Repo verknüpft: Jeder Push auf `main` geht live, andere Branches bekommen eine Vorschau hinter dem Vercel-Login. Eine eigene Konfiguration braucht der statische Export nicht, er läuft auch auf jedem anderen Webspace.
 
 ### Datenfluss
 
@@ -340,6 +342,7 @@ Jeder Schritt ist ein eigener Branch und PR, liefert etwas Sichtbares und ist er
 | 9 | `feat/rep-ranges` | MVP 5 | Grenzwerte 8/9 und 15/16, Flow 1 | erledigt |
 | 10 | `feat/release-hardening` | Große Dateien, Datenschutz, Tastatur und Mobile, README | Flows 7, 8, 9 | erledigt |
 | 11 | `feat/secondary-muscle-toggle` | Hilfsmuskeln wahlweise nicht mitzählen (Wunsch nach der Freigabe), README mit Screenshot | Zähltest ohne Hilfsmuskeln, UI-Test für das Häkchen | erledigt |
+| 12 | `docs/hosting` | App öffentlich auf Vercel (Wunsch nach der Freigabe), Link im README | Upload auf der Live-Seite zeigt alle fünf Analysen und löst keine Anfrage aus | erledigt |
 
 Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 
@@ -372,4 +375,5 @@ Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 | Kurzhanteln: Gewicht je Hantel oder gesamt ist nicht erkennbar | Volumen nur innerhalb einer Übung vergleichen |
 | Große Dateien sind nicht auf einem echten Smartphone gemessen | nachholen; reagiert die Seite dort zu lange nicht, kommt ein Web Worker |
 | npm meldet ESLint 9 als nicht mehr unterstützt | auf 10 wechseln, sobald die Plugins aus `eslint-config-next` es erlauben (Abschnitt 4) |
-| Hosting | nicht Teil dieses Plans; der statische Export läuft auf jedem Webspace |
+| Vercel veröffentlicht `main` auch bei roter CI | nur mergen, wenn die CI grün ist |
+| Vercel baut mit Node 26, die CI mit Node 24 | der Build läuft mit beiden; bei Abweichungen die Version angleichen |

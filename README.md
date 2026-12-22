@@ -6,6 +6,8 @@
 
 Kein Backend, kein Login, keine Daten verlassen das Gerät.
 
+**[App öffnen: workoutexporteval.vercel.app](https://workoutexporteval.vercel.app)**
+
 [![check](https://github.com/PavithV/workout_export_eval/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/PavithV/workout_export_eval/actions/workflows/check.yml)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
