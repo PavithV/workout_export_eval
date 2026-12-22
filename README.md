@@ -17,7 +17,7 @@ Kein Backend, kein Login, keine Daten verlassen das Gerät.
 ![Vitest](https://img.shields.io/badge/Vitest-5-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 ![ESLint](https://img.shields.io/badge/ESLint-9-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)
 
-<img src="docs/screenshot.png" alt="Sätze pro Muskel und Woche als Scheiben auf einer Hantelstange, darüber das Häkchen für Hilfsmuskeln" width="800">
+<img src="docs/screenshot.png" alt="Körper von vorne und hinten, Muskeln nach Sätzen pro Woche eingefärbt, daneben dieselben Werte als Scheiben auf Hantelstangen" width="800">
 
 <sub>Screenshot mit erfundenen Daten</sub>
 
@@ -28,7 +28,7 @@ Kein Backend, kein Login, keine Daten verlassen das Gerät.
 | | Analyse | Inhalt |
 |---|---|---|
 | 📅 | **Übersicht** | Einheiten, Sätze und Dauer pro Woche, verglichen mit den vier Wochen davor |
-| 💪 | **Sätze pro Muskel** | Wochenschnitt und Verlauf für zehn Muskelgruppen. Hilfsmuskeln zählen als halber Satz oder auf Wunsch gar nicht, unbekannte Übungen ordnest du selbst zu. |
+| 💪 | **Sätze pro Muskel** | Wochenschnitt, Trainingstage, Anteil und Verlauf für zehn Muskelgruppen, dazu eine Körperansicht, die jeden Muskel nach Sätzen einfärbt. Hilfsmuskeln zählen als halber Satz oder auf Wunsch gar nicht, unbekannte Übungen ordnest du selbst zu. |
 | 📈 | **Kraftverlauf** | Geschätztes 1RM und Volumen je Übung |
 | 🏆 | **Rekorde** | Bestwerte je Übung und die neuesten Verbesserungen |
 | 🔢 | **Wiederholungsbereiche** | Anteil der Sätze mit 1 bis 8, 9 bis 15 und über 15 Wiederholungen |
