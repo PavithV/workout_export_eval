@@ -76,6 +76,8 @@ test('nichts ragt seitlich heraus, auch nicht mit sehr langen Namen', async ({ p
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
   for (const summary of await page.locator('summary').all()) await summary.click();
   expect(await overflow(page)).toBe(0);
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await overflow(page)).toBe(0);
 });
 
 test('Upload per Tastatur, danach steht der Fokus beim Ergebnis', async ({ page }) => {
