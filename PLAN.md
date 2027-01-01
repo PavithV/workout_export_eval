@@ -1,6 +1,6 @@
 # Plan: Workout-Export-Auswertung
 
-Stand: 22.12.2026. Status: freigegeben am 21.12.2026, Schritte 0 bis 14 umgesetzt.
+Stand: 01.01.2027. Status: freigegeben am 21.12.2026, Schritte 0 bis 16 umgesetzt.
 
 WebApp, in die man den CSV-Export einer Workout-App lädt und Trainingsanalysen bekommt. Alles läuft im Browser: kein Backend, kein Login, keine Daten verlassen das Gerät.
 
@@ -106,6 +106,12 @@ Abschnitt „Rückblick“: ein Kalendermonat oder Kalenderjahr nach Wahl, mit E
 - *Rekorde* wie in MVP 3, nur Gewicht und Wdh. Mehrere Rekorde einer Übung werden zu einer Steigerung vom Stand vor dem ersten bis zum letzten. Sortiert wird nach Prozent, sonst stünden schwere Übungen immer oben. Kleine Gewichte stehen dadurch eher oben.
 - *Muskeln* zählen wie in MVP 4, auch das Häkchen für Hilfsmuskeln und eigene Zuordnungen gelten. Hier steht die Summe, kein Wochenschnitt, deshalb ohne Orientierungsbereich.
 - Einheiten je Monat beginnen beim ersten und enden beim letzten Training der Datei, Monate dazwischen ohne Training sind 0.
+
+**Trainingstag im Detail (Schritt 16):** Antippen eines Trainingstags im Kalender zeigt darunter alle Einheiten, die an diesem Tag begonnen haben: Titel, Startzeit, Dauer und je Übung jeden Satz mit Gewicht, Wiederholungen, Distanz, Dauer und RPE, soweit erfasst. Erneutes Antippen oder ein anderer Zeitraum schließt die Ansicht.
+- Hier stehen auch Sätze, die sonst nicht zählen. Die Nummern folgen der gemeinsamen Zählregel: Warm-ups und Drop-Sets (E1) sind beschriftet, aber nicht nummeriert.
+- Die Reihenfolge ist die des Exports. Dieselbe Übung zweimal in einer Einheit steht deshalb zweimal da.
+- Distanzen stehen immer in km, auch bei Dateien in Meilen: `ImportResult` kennt nur die Einheit der Gewichte.
+- Supersets sind nicht gekennzeichnet. Im Jahresrückblick gibt es keinen Kalender und damit keine Tagesansicht.
 
 ### Später, in dieser Reihenfolge
 1. Strong-Parser (vorher eine echte Datei besorgen, siehe Abschnitt 4)
@@ -372,6 +378,7 @@ Jeder Schritt ist ein eigener Branch und PR, liefert etwas Sichtbares und ist er
 | 13 | `fix/muscle-catalog-check` | Muskel-Katalog mit `free-exercise-db` abgeglichen, vier Fehler korrigiert | Katalogtests für jede Korrektur | erledigt |
 | 14 | `feat/muscle-map` | Trainingstage und Anteil je Muskel, Körperansicht mit eingefärbten Muskeln | Tests für Tage, Anteil und Farbstufen, UI-Tests für Tabelle und Antippen | erledigt |
 | 15 | `feat/period-report` | Monats- und Jahresbericht, höheres Zeitlimit für Browser-Tests | Tests für Summen, Vergleich, Steigerungen und Monatsgrenzen, UI-Tests für Monat, Jahr und Vergleich | erledigt |
+| 16 | `feat/day-details` | Trainingstage im Kalender antippen und alle Übungen und Sätze des Tages sehen (Wunsch nach der Freigabe) | Tests für die Ausgabe eines Satzes, UI-Tests für Öffnen, Wechseln, Schließen, zwei Einheiten am Tag und besondere Satztypen | erledigt |
 
 Schritt 0 bis 4 ergeben bereits eine nutzbare App.
 
