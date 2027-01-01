@@ -11,6 +11,7 @@ import { formatNumber } from '@/domain/numbers';
 import type { Workout } from '@/domain/types';
 import type { WeightUnit } from '@/domain/units';
 import { CompareTable } from './CompareTable';
+import { DayDetails } from './DayDetails';
 import { MonthCalendar } from './MonthCalendar';
 import { formatRecord } from './records';
 import { Section } from './Section';
@@ -37,6 +38,7 @@ export function PeriodSection({ workouts, sessions, unit, assignments, countSeco
   const { years, months } = useMemo(() => listPeriods(workouts), [workouts]);
   // Ein angebrochener Monat sagt wenig, deshalb startet die Auswahl beim letzten vollen.
   const [period, setPeriod] = useState(() => months.find((month) => !isRunning(workouts, month)) ?? months[0] ?? '');
+  const [day, setDay] = useState<string | null>(null);
   const events = useMemo(() => latestRecords(sessions, ['weight', 'reps'], Infinity), [sessions]);
   const report = useMemo(
     () => periodReport(workouts, events, period, (name) => targetsFor(name, assignments), countSecondary),
@@ -53,6 +55,7 @@ export function PeriodSection({ workouts, sessions, unit, assignments, countSeco
           value={period}
           onChange={(event) => {
             setPeriod(event.target.value);
+            setDay(null);
           }}
           className="mt-2 block min-h-12 w-full rounded-md border-2 border-ink bg-chalk px-3 text-base font-normal"
         >
@@ -89,9 +92,13 @@ export function PeriodSection({ workouts, sessions, unit, assignments, countSeco
         {period.length === 4 ? (
           <WeekBars title="Einheiten je Monat" unit="Einheiten" monthly weeks={workoutsByMonth(workouts, period).map(({ month, workouts: value }) => ({ week: `${month}-01`, value }))} lastIsRunning={running} />
         ) : (
-          <MonthCalendar month={period} days={days} />
+          <div>
+            <MonthCalendar month={period} days={days} selected={day} onSelect={setDay} />
+            <p className="mt-3 text-sm text-steel">Tippe auf einen Trainingstag, um Übungen und Sätze zu sehen.</p>
+          </div>
         )}
       </div>
+      {day !== null && <DayDetails day={day} workouts={workouts} unit={unit} />}
 
       <div className="mt-12 grid gap-10 lg:grid-cols-3">
         <TopList

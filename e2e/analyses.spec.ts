@@ -188,6 +188,51 @@ test('Rückblick vergleicht einen vollen Monat mit dem davor', async ({ page }) 
   await expect(totals.getByRole('row', { name: 'Neue Rekorde' }).getByRole('cell')).toHaveText(['2', '0']);
 });
 
+test('Antippen eines Trainingstags zeigt Übungen und Sätze, erneutes Antippen schließt sie', async ({ page }) => {
+  const section = page.locator('#rueckblick');
+  const day = section.getByRole('button', { name: '23 Training' });
+  const details = section.getByRole('region', { name: '23. Februar 2026' });
+  await day.click();
+  await expect(day).toHaveAttribute('aria-expanded', 'true');
+  await expect(details).toContainText('Ganzkörper');
+  await expect(details).toContainText('18:00 Uhr, 60 min');
+  await expect(details.getByRole('table')).toHaveCount(4);
+  await expect(details.getByRole('table', { name: 'Bench Press (Barbell)' }).getByRole('row')).toHaveText([
+    'Warm-up40 kg × 10',
+    'Satz 197,5 kg × 5',
+    'Satz 297,5 kg × 5',
+    'Satz 397,5 kg × 8',
+  ]);
+  await expect(details.getByRole('table', { name: 'Plank' }).getByRole('row')).toHaveText(['Satz 11:00 min']);
+
+  await section.getByRole('button', { name: '16 Training' }).click();
+  await expect(section.getByRole('region', { name: '16. Februar 2026' })).toContainText('95 kg × 8');
+  await expect(details).toHaveCount(0);
+
+  await section.getByRole('button', { name: '16 Training' }).click();
+  await expect(section.getByRole('region', { name: '16. Februar 2026' })).toHaveCount(0);
+
+  await day.click();
+  await section.getByRole('combobox', { name: 'Zeitraum' }).selectOption('2026-01');
+  await expect(details).toHaveCount(0);
+});
+
+test('Trainingstag zeigt alle Einheiten des Tages und nennt besondere Sätze', async ({ page }) => {
+  const header = 'title,start_time,end_time,exercise_title,set_index,set_type,weight_kg,reps';
+  const row = (title: string, time: string, set: string) => `${title},"5 Jan 2026, ${time}",,Squat (Barbell),${set}`;
+  await upload(page, {
+    name: 'zwei-einheiten.csv',
+    content: [header, row('Früh', '07:05', '0,normal,100,5'), row('Früh', '07:05', '1,dropset,80,6'), row('Früh', '07:05', '2,failure,90,7'), row('Spät', '19:30', '0,normal,60,10')].join('\n'),
+  });
+  await page.getByRole('button', { name: '5 Training' }).click();
+  const details = page.getByRole('region', { name: '5. Januar 2026' });
+  await expect(details.getByRole('heading', { level: 4 })).toHaveText(['Früh', 'Spät']);
+  // Ohne Endzeit keine Dauer
+  await expect(details.getByText('Uhr')).toHaveText(['07:05 Uhr', '19:30 Uhr']);
+  // Das Drop-Set verlängert Satz 1, danach kommt Satz 2
+  await expect(details.getByRole('row')).toHaveText(['Satz 1100 kg × 5', 'Drop-Set80 kg × 6', 'Satz 290 kg × 7bis zum Versagen', 'Satz 160 kg × 10']);
+});
+
 test('nach dem Upload sind alle Analysen da', async ({ page }) => {
   for (const name of [
     'Wie regelmäßig du trainierst',
