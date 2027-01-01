@@ -3,9 +3,16 @@ import { weekStart } from '@/analysis/weeks';
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
-/** Kalenderblatt eines Monats ('YYYY-MM'), Trainingstage sind als Scheibe markiert. */
-export function MonthCalendar({ month, days }: { month: string; days: string[] }) {
-  const trained = new Set(days.map((day) => Number(day.slice(8))));
+interface Props {
+  month: string;
+  days: string[];
+  selected: string | null;
+  onSelect: (day: string | null) => void;
+}
+
+/** Kalenderblatt eines Monats ('YYYY-MM'), Trainingstage sind als Scheibe markiert und lassen sich auf- und zuklappen. */
+export function MonthCalendar({ month, days, selected, onSelect }: Props) {
+  const trained = new Map(days.map((day) => [Number(day.slice(8)), day]));
   const monday = weekStart(`${month}-01`);
   // Liegt der Montag im Vormonat, sind so viele Felder vor dem Ersten leer.
   const blanks = monday.startsWith(month) ? 0 : daysInMonth(monday.slice(0, 7)) - Number(monday.slice(8)) + 1;
@@ -26,16 +33,29 @@ export function MonthCalendar({ month, days }: { month: string; days: string[] }
       <tbody>
         {weeks.map((week, row) => (
           <tr key={row}>
-            {week.map((day, column) => (
-              <td key={column} className="py-0.5">
-                {day !== null && (
-                  <span className={`inline-flex size-10 items-center justify-center rounded-full ${trained.has(day) ? 'bg-plate font-bold text-chalk' : 'text-steel'}`}>
-                    {day}
-                    {trained.has(day) && <span className="sr-only"> Training</span>}
-                  </span>
-                )}
-              </td>
-            ))}
+            {week.map((day, column) => {
+              const date = trained.get(day ?? 0);
+              const open = date === selected;
+              return (
+                <td key={column} className="py-0.5">
+                  {date ? (
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => {
+                        onSelect(open ? null : date);
+                      }}
+                      className={`inline-flex size-10 items-center justify-center rounded-full border-4 border-plate font-bold ${open ? 'bg-chalk text-plate' : 'bg-plate text-chalk hover:border-ink'}`}
+                    >
+                      {day}
+                      <span className="sr-only"> Training</span>
+                    </button>
+                  ) : (
+                    day !== null && <span className="inline-flex size-10 items-center justify-center text-steel">{day}</span>
+                  )}
+                </td>
+              );
+            })}
           </tr>
         ))}
       </tbody>

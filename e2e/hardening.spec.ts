@@ -75,6 +75,8 @@ test('nichts ragt seitlich heraus, auch nicht mit sehr langen Namen', async ({ p
   });
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
   for (const summary of await page.locator('summary').all()) await summary.click();
+  await page.getByRole('button', { name: '12 Training' }).click();
+  await expect(page.getByRole('region', { name: '12. Januar 2026' })).toContainText(name);
   expect(await overflow(page)).toBe(0);
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await overflow(page)).toBe(0);
